@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Báo tình trạng ắc quy</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">バッテリーの様子を伝える</span><h1>Báo tình trạng ắc quy</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Nhận biết đầu cực, chỗ ăn mòn và phân biệt máy không nổ với ắc quy hết điện để báo thợ chính. Không tự câu bình và không tự tháo đầu cực.</p>
+<section id="words">
+<h2>Từ vựng <small>· 18 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l12-w01.webp" alt="ắc quy" loading="lazy"><div class="vtext"><div class="vja">バッテリー</div><div class="ex-vi mean">ắc quy</div></div><button class="play" data-audio="audio/l12-w01.mp3" aria-label="Nghe バッテリー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>バッテリーの<ruby>位置<rt>いち</rt></ruby>を<ruby>指<rt>ゆび</rt></ruby>さしてね。</span></div><div class="ex-vi">Hãy chỉ vị trí ắc quy nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w02.webp" alt="đầu cực" loading="lazy"><div class="vtext"><div class="vja"><ruby>端子<rt>たんし</rt></ruby></div><div class="ex-vi mean">đầu cực</div></div><button class="play" data-audio="audio/l12-w02.mp3" aria-label="Nghe 端子"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>端子<rt>たんし</rt></ruby>の<ruby>周<rt>まわ</rt></ruby>りが<ruby>白<rt>しろ</rt></ruby>いと<ruby>伝<rt>つた</rt></ruby>えてね。</span></div><div class="ex-vi">Hãy báo là xung quanh đầu cực có màu trắng nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w03.webp" alt="ăn mòn" loading="lazy"><div class="vtext"><div class="vja"><ruby>腐食<rt>ふしょく</rt></ruby></div><div class="ex-vi mean">ăn mòn</div></div><button class="play" data-audio="audio/l12-w03.mp3" aria-label="Nghe 腐食"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>端子<rt>たんし</rt></ruby>に<ruby>腐食<rt>ふしょく</rt></ruby>が<ruby>見<rt>み</rt></ruby>つかったので、<ruby>整備士<rt>せいびし</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>えました。</span></div><div class="ex-vi">Em phát hiện ăn mòn ở đầu cực nên đã báo thợ chính ạ.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w04.webp" alt="nắp cực" loading="lazy"><div class="vtext"><div class="vja"><ruby>端子カバー<rt>たんしカバー</rt></ruby></div><div class="ex-vi mean">nắp cực</div></div><button class="play" data-audio="audio/l12-w04.mp3" aria-label="Nghe 端子カバー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>端子<rt>たんし</rt></ruby>カバーが<ruby>割<rt>わ</rt></ruby>れていたら<ruby>伝<rt>つた</rt></ruby>えてね。</span></div><div class="ex-vi">Nắp cực bị nứt thì báo nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w05.webp" alt="cực dương" loading="lazy"><div class="vtext"><div class="vja"><ruby>プラス端子<rt>プラスたんし</rt></ruby></div><div class="ex-vi mean">cực dương</div></div><button class="play" data-audio="audio/l12-w05.mp3" aria-label="Nghe プラス端子"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>プラス<ruby>端子<rt>たんし</rt></ruby>には「＋」の<ruby>印<rt>しるし</rt></ruby>があります。</span></div><div class="ex-vi">Cực dương có dấu «＋».</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w06.webp" alt="cực âm" loading="lazy"><div class="vtext"><div class="vja">マイナスターミナル</div><div class="ex-vi mean">cực âm</div></div><button class="play" data-audio="audio/l12-w06.mp3" aria-label="Nghe マイナスターミナル"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>マイナスターミナルは、「－」の<ruby>印<rt>しるし</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>してね。</span></div><div class="ex-vi">Hãy kiểm tra cực âm bằng dấu «－» nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w07.webp" alt="bị rơ" loading="lazy"><div class="vtext"><div class="vja">ガタつき</div><div class="ex-vi mean">bị rơ</div></div><button class="play" data-audio="audio/l12-w07.mp3" aria-label="Nghe ガタつき"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>端子<rt>たんし</rt></ruby>にガタつきがあったら、<ruby>締<rt>し</rt></ruby>めずに<ruby>伝<rt>つた</rt></ruby>えてね。</span></div><div class="ex-vi">Đầu cực bị rơ thì hãy báo và đừng siết nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w08.webp" alt="sạc điện" loading="lazy"><div class="vtext"><div class="vja"><ruby>充電<rt>じゅうでん</rt></ruby></div><div class="ex-vi mean">sạc điện</div></div><button class="play" data-audio="audio/l12-w08.mp3" aria-label="Nghe 充電"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>充電<rt>じゅうでん</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>かどうかは、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>決<rt>き</rt></ruby>めないでね。</span></div><div class="ex-vi">Đừng tự quyết có cần sạc điện hay không nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w09.webp" alt="hết điện" loading="lazy"><div class="vtext"><div class="vja"><ruby>上がる<rt>あがる</rt></ruby></div><div class="ex-vi mean">hết điện</div></div><button class="play" data-audio="audio/l12-w09.mp3" aria-label="Nghe 上がる"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Hết điện thì nói バッテリーが上がる.</div><div class="vex"><button class="play sm" data-audio="audio/l12-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>バッテリーが<ruby>上<rt>あ</rt></ruby>がっていて、エンジンがかかりません。</span></div><div class="ex-vi">Ắc quy hết điện nên máy không nổ.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w10.webp" alt="dây câu bình" loading="lazy"><div class="vtext"><div class="vja">ブースターケーブル</div><div class="ex-vi mean">dây câu bình</div></div><button class="play" data-audio="audio/l12-w10.mp3" aria-label="Nghe ブースターケーブル"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Dây dùng để nối với nguồn điện hỗ trợ khởi động xe.</div><div class="vex"><button class="play sm" data-audio="audio/l12-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>ブースターケーブルは<ruby>自分<rt>じぶん</rt></ruby>でつながないでね。</span></div><div class="ex-vi">Đừng tự nối dây câu bình nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w11.webp" alt="đồng hồ đo" loading="lazy"><div class="vtext"><div class="vja">テスター</div><div class="ex-vi mean">đồng hồ đo</div></div><button class="play" data-audio="audio/l12-w11.mp3" aria-label="Nghe テスター"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>テスターの<ruby>数字<rt>すうじ</rt></ruby>は、<ruby>読<rt>よ</rt></ruby>めたまま<ruby>伝<rt>つた</rt></ruby>えてね。</span></div><div class="ex-vi">Số trên đồng hồ đo thì hãy báo đúng số đọc được nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w12.webp" alt="ngày lắp" loading="lazy"><div class="vtext"><div class="vja"><ruby>取付日<rt>とりつけび</rt></ruby></div><div class="ex-vi mean">ngày lắp</div></div><button class="play" data-audio="audio/l12-w12.mp3" aria-label="Nghe 取付日"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>取付日<rt>とりつけび</rt></ruby>のシールを<ruby>読<rt>よ</rt></ruby>んで<ruby>伝<rt>つた</rt></ruby>えてね。</span></div><div class="ex-vi">Hãy đọc tem ngày lắp rồi báo nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w13.webp" alt="duy trì nguồn điện" loading="lazy"><div class="vtext"><div class="vja">バックアップ</div><div class="ex-vi mean">duy trì nguồn điện</div></div><button class="play" data-audio="audio/l12-w13.mp3" aria-label="Nghe バックアップ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Giữ bộ nhớ khi bình được tháo.</div><div class="vex"><button class="play sm" data-audio="audio/l12-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>バックアップの<ruby>話<rt>はなし</rt></ruby>が<ruby>出<rt>で</rt></ruby>たら、<ruby>整備士<rt>せいびし</rt></ruby>に<ruby>聞<rt>き</rt></ruby>いてね。</span></div><div class="ex-vi">Khi nhắc đến việc duy trì nguồn điện, hãy hỏi thợ chính nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w14.webp" alt="mức dung dịch" loading="lazy"><div class="vtext"><div class="vja"><ruby>液量<rt>えきりょう</rt></ruby></div><div class="ex-vi mean">mức dung dịch</div></div><button class="play" data-audio="audio/l12-w14.mp3" aria-label="Nghe 液量"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Mức cao hay thấp của dung dịch trong bình.</div><div class="vex"><button class="play sm" data-audio="audio/l12-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>液量<rt>えきりょう</rt></ruby>が<ruby>外<rt>そと</rt></ruby>から<ruby>見<rt>み</rt></ruby>えるバッテリーは、<ruby>側面<rt>そくめん</rt></ruby>の<ruby>線<rt>せん</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>してね。</span></div><div class="ex-vi">Với ắc quy nhìn được mức dung dịch từ bên ngoài, hãy kiểm tra theo vạch bên hông bình nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w15.webp" alt="thay thế" loading="lazy"><div class="vtext"><div class="vja"><ruby>付け替え<rt>つけかえ</rt></ruby></div><div class="ex-vi mean">thay thế</div></div><button class="play" data-audio="audio/l12-w15.mp3" aria-label="Nghe 付け替え"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>付<rt>つ</rt></ruby>け<ruby>替<rt>か</rt></ruby>えは、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>始<rt>はじ</rt></ruby>めないでね。</span></div><div class="ex-vi">Đừng tự bắt đầu thay thế ắc quy nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w16.webp" alt="tia lửa" loading="lazy"><div class="vtext"><div class="vja"><ruby>火花<rt>ひばな</rt></ruby></div><div class="ex-vi mean">tia lửa</div></div><button class="play" data-audio="audio/l12-w16.mp3" aria-label="Nghe 火花"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>火花<rt>ひばな</rt></ruby>が<ruby>見<rt>み</rt></ruby>えたら、<ruby>手<rt>て</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いて<ruby>伝<rt>つた</rt></ruby>えてね。</span></div><div class="ex-vi">Thấy tia lửa thì hãy rụt tay và báo nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w17.webp" alt="chập điện" loading="lazy"><div class="vtext"><div class="vja">ショート</div><div class="ex-vi mean">chập điện</div></div><button class="play" data-audio="audio/l12-w17.mp3" aria-label="Nghe ショート"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e17.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>ショートと<ruby>聞<rt>き</rt></ruby>いたら、そのまま<ruby>伝<rt>つた</rt></ruby>えてね。</span></div><div class="ex-vi">Nghe nói chập điện thì hãy báo lại đúng lời đó nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l12-w18.webp" alt="dây mát" loading="lazy"><div class="vtext"><div class="vja">アース</div><div class="ex-vi mean">dây mát</div></div><button class="play" data-audio="audio/l12-w18.mp3" aria-label="Nghe アース"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l12-e18.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>アースのボルトは、<ruby>外<rt>はず</rt></ruby>さずに<ruby>見<rt>み</rt></ruby>てね。</span></div><div class="ex-vi">Chỉ nhìn bu-lông dây mát và đừng tháo nhé.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l12-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Thợ chính hướng dẫn chị Nguyễn báo bột trắng quanh đầu cực và lời khách nói máy không nổ, đồng thời dặn không tự nối dây câu bình.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l12-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>整備士<rt>せいびし</rt></ruby></span><div class="ex-ja"><span>このバッテリーの<ruby>赤<rt>あか</rt></ruby>いカバーの<ruby>方<rt>ほう</rt></ruby>を<ruby>見<rt>み</rt></ruby>て。「＋」の<ruby>印<rt>しるし</rt></ruby>があるね。そこがプラス<ruby>端子<rt>たんし</rt></ruby>だよ。</span></div><div class="ex-vi">Em nhìn phía nắp đỏ của ắc quy này. Có dấu «＋» đấy. Đó là cực dương.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l12-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>プラス<ruby>端子<rt>たんし</rt></ruby>の<ruby>周<rt>まわ</rt></ruby>りに<ruby>白<rt>しろ</rt></ruby>い<ruby>粉<rt>こな</rt></ruby>があります。<ruby>端子<rt>たんし</rt></ruby>カバーも<ruby>割<rt>わ</rt></ruby>れています。</span></div><div class="ex-vi">Xung quanh cực dương có bột trắng ạ. Nắp cực cũng nứt ạ.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l12-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>整備士<rt>せいびし</rt></ruby></span><div class="ex-ja"><span><ruby>腐食<rt>ふしょく</rt></ruby>かどうか<ruby>僕<rt>ぼく</rt></ruby>が<ruby>確認<rt>かくにん</rt></ruby>するね。まだふかないで。<ruby>次<rt>つぎ</rt></ruby>は「－」の<ruby>印<rt>しるし</rt></ruby>がある<ruby>方<rt>ほう</rt></ruby>を<ruby>見<rt>み</rt></ruby>て。</span></div><div class="ex-vi">Anh sẽ kiểm tra xem có phải ăn mòn không. Em chưa lau nhé. Tiếp theo, xem phía có dấu «－».</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l12-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>「－」の<ruby>印<rt>しるし</rt></ruby>の<ruby>方<rt>ほう</rt></ruby>は、<ruby>手<rt>て</rt></ruby>で<ruby>動<rt>うご</rt></ruby>かすとガタつきがあります。<ruby>締<rt>し</rt></ruby>めていません。</span></div><div class="ex-vi">Phía có dấu «－» bị rơ khi em lay bằng tay ạ. Em chưa siết ạ.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l12-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>整備士<rt>せいびし</rt></ruby></span><div class="ex-ja"><span>ガタつきは<ruby>僕<rt>ぼく</rt></ruby>が<ruby>確認<rt>かくにん</rt></ruby>するね。ブースターケーブルはつながないで。<ruby>火花<rt>ひばな</rt></ruby>が<ruby>出<rt>で</rt></ruby>たら<ruby>手<rt>て</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>いて。</span></div><div class="ex-vi">Anh sẽ kiểm tra chỗ bị rơ. Em đừng nối dây câu bình. Nếu có tia lửa thì rụt tay lại.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l12-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。お<ruby>客様<rt>きゃくさま</rt></ruby>は、<ruby>朝<rt>あさ</rt></ruby>からエンジンがかからないと<ruby>言<rt>い</rt></ruby>っていました。</span></div><div class="ex-vi">Dạ. Khách nói từ sáng máy không nổ ạ.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l12-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>整備士<rt>せいびし</rt></ruby></span><div class="ex-ja"><span>それだけでは、バッテリーが<ruby>上<rt>あ</rt></ruby>がったとは<ruby>言<rt>い</rt></ruby>えないね。テスターで<ruby>僕<rt>ぼく</rt></ruby>が<ruby>調<rt>しら</rt></ruby>べるよ。</span></div><div class="ex-vi">Chỉ từ điều đó thì chưa thể nói ắc quy hết điện. Anh sẽ kiểm tra bằng đồng hồ đo.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l12-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>わかりました。<ruby>取付日<rt>とりつけび</rt></ruby>を<ruby>記録<rt>きろく</rt></ruby>します。<ruby>液量<rt>えきりょう</rt></ruby>は<ruby>横<rt>よこ</rt></ruby>から<ruby>見<rt>み</rt></ruby>えるので、<ruby>線<rt>せん</rt></ruby>と<ruby>比<rt>くら</rt></ruby>べます。</span></div><div class="ex-vi">Em hiểu rồi. Em ghi ngày lắp. Mức dung dịch nhìn được từ bên hông bình nên em sẽ so với vạch ạ.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Bảo dưỡng ô tô · Bài 12 · N4 VIP</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

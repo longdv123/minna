@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chuyển khoản đúng hạn</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">期日までに振り込む</span><h1>Chuyển khoản đúng hạn</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Đối chiếu thông tin bên nhận và số tiền, chuyển khoản đúng hạn rồi đánh dấu khoản đã thanh toán để tránh trả sót hoặc trả trùng.</p>
+<section id="words">
+<h2>Từ vựng <small>· 16 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l10-w01.webp" alt="thanh toán" loading="lazy"><div class="vtext"><div class="vja"><ruby>支払<rt>しはらい</rt></ruby></div><div class="ex-vi mean">thanh toán</div></div><button class="play" data-audio="audio/l10-w01.mp3" aria-label="Nghe 支払"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l10-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>今日<rt>きょう</rt></ruby>の<ruby>支払<rt>しはらい</rt></ruby>は、<ruby>期日<rt>きじつ</rt></ruby>が<ruby>近<rt>ちか</rt></ruby>い<ruby>行<rt>ぎょう</rt></ruby>からしてください。</span></div><div class="ex-vi">Các khoản thanh toán hôm nay, hãy bắt đầu từ dòng sắp đến hạn.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w02.webp" alt="chuyển khoản" loading="lazy"><div class="vtext"><div class="vja"><ruby>振込<rt>ふりこみ</rt></ruby></div><div class="ex-vi mean">chuyển khoản</div></div><button class="play" data-audio="audio/l10-w02.mp3" aria-label="Nghe 振込"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l10-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>名義<rt>めいぎ</rt></ruby>が<ruby>合<rt>あ</rt></ruby>うまで、<ruby>振込<rt>ふりこみ</rt></ruby>はしないでください。</span></div><div class="ex-vi">Đừng chuyển khoản khi tên chủ tài khoản chưa khớp.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w03.webp" alt="ngày thanh toán" loading="lazy"><div class="vtext"><div class="vja"><ruby>支払日<rt>しはらいび</rt></ruby></div><div class="ex-vi mean">ngày thanh toán</div></div><button class="play" data-audio="audio/l10-w03.mp3" aria-label="Nghe 支払日"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Ngày công ty này thanh toán, khác với ngày đến hạn trên hóa đơn.</div><div class="vex"><button class="play sm" data-audio="audio/l10-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>支払日<rt>しはらいび</rt></ruby>は、<ruby>支払予定表<rt>しはらいよていひょう</rt></ruby>に<ruby>書<rt>か</rt></ruby>いてある<ruby>日<rt>ひ</rt></ruby>です。</span></div><div class="ex-vi">Ngày thanh toán là ngày ghi trên bảng dự chi.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w04.webp" alt="ngày đến hạn" loading="lazy"><div class="vtext"><div class="vja"><ruby>期日<rt>きじつ</rt></ruby></div><div class="ex-vi mean">ngày đến hạn</div></div><button class="play" data-audio="audio/l10-w04.mp3" aria-label="Nghe 期日"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l10-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>期日<rt>きじつ</rt></ruby>が<ruby>今日<rt>きょう</rt></ruby>の<ruby>行<rt>ぎょう</rt></ruby>を、<ruby>先<rt>さき</rt></ruby>に<ruby>見<rt>み</rt></ruby>てください。</span></div><div class="ex-vi">Hãy xem trước dòng đến hạn hôm nay.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w05.webp" alt="chưa thanh toán" loading="lazy"><div class="vtext"><div class="vja"><ruby>未払い<rt>みはらい</rt></ruby></div><div class="ex-vi mean">chưa thanh toán</div></div><button class="play" data-audio="audio/l10-w05.mp3" aria-label="Nghe 未払い"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l10-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>振込<rt>ふりこみ</rt></ruby>が<ruby>終<rt>お</rt></ruby>わるまで、その<ruby>行<rt>ぎょう</rt></ruby>は<ruby>未払<rt>みはら</rt></ruby>いのままです。</span></div><div class="ex-vi">Cho đến khi chuyển khoản xong, dòng đó vẫn ở trạng thái chưa thanh toán.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w06.webp" alt="đối chiếu, đánh dấu khoản đã thanh toán" loading="lazy"><div class="vtext"><div class="vja"><ruby>消込<rt>けしこみ</rt></ruby></div><div class="ex-vi mean">đối chiếu, đánh dấu khoản đã thanh toán</div></div><button class="play" data-audio="audio/l10-w06.mp3" aria-label="Nghe 消込"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Đánh dấu khoản đã trả khớp hóa đơn, không phải xóa dòng.</div><div class="vex"><button class="play sm" data-audio="audio/l10-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>振込<rt>ふりこみ</rt></ruby>が<ruby>終<rt>お</rt></ruby>わった<ruby>行<rt>ぎょう</rt></ruby>だけ、<ruby>消込<rt>けしこ</rt></ruby>みをしてください。</span></div><div class="ex-vi">Chỉ đánh dấu đã thanh toán cho những dòng chuyển khoản xong.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w07.webp" alt="bảng dự chi" loading="lazy"><div class="vtext"><div class="vja"><ruby>支払予定表<rt>しはらいよていひょう</rt></ruby></div><div class="ex-vi mean">bảng dự chi</div></div><button class="play" data-audio="audio/l10-w07.mp3" aria-label="Nghe 支払予定表"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l10-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>朝<rt>あさ</rt></ruby>、<ruby>支払予定表<rt>しはらいよていひょう</rt></ruby>を<ruby>開<rt>ひら</rt></ruby>いて<ruby>未払<rt>みはら</rt></ruby>いを<ruby>見<rt>み</rt></ruby>てください。</span></div><div class="ex-vi">Buổi sáng hãy mở bảng dự chi và xem khoản chưa thanh toán.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w08.webp" alt="phí chuyển khoản" loading="lazy"><div class="vtext"><div class="vja"><ruby>振込手数料<rt>ふりこみてすうりょう</rt></ruby></div><div class="ex-vi mean">phí chuyển khoản</div></div><button class="play" data-audio="audio/l10-w08.mp3" aria-label="Nghe 振込手数料"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Ai chịu phí thì xem đúng dòng trên bảng của công ty này.</div><div class="vex"><button class="play sm" data-audio="audio/l10-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>振込手数料<rt>ふりこみてすうりょう</rt></ruby>は、<ruby>表<rt>ひょう</rt></ruby>に<ruby>書<rt>か</rt></ruby>いてある<ruby>人<rt>ひと</rt></ruby>が<ruby>払<rt>はら</rt></ruby>うようにしてください。</span></div><div class="ex-vi">Hãy để người được ghi trên bảng trả phí chuyển khoản.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w09.webp" alt="bên nhận tiền" loading="lazy"><div class="vtext"><div class="vja"><ruby>支払先<rt>しはらいさき</rt></ruby></div><div class="ex-vi mean">bên nhận tiền</div></div><button class="play" data-audio="audio/l10-w09.mp3" aria-label="Nghe 支払先"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l10-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>支払先<rt>しはらいさき</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>と<ruby>名義<rt>めいぎ</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>うときは、<ruby>振込<rt>ふりこみ</rt></ruby>を<ruby>止<rt>と</rt></ruby>めてください。</span></div><div class="ex-vi">Khi tên bên nhận tiền khác tên chủ tài khoản, hãy dừng chuyển khoản.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w10.webp" alt="tài khoản ngân hàng" loading="lazy"><div class="vtext"><div class="vja"><ruby>口座<rt>こうざ</rt></ruby></div><div class="ex-vi mean">tài khoản ngân hàng</div></div><button class="play" data-audio="audio/l10-w10.mp3" aria-label="Nghe 口座"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Tài khoản ngân hàng để chuyển tiền vào.</div><div class="vex"><button class="play sm" data-audio="audio/l10-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>口座<rt>こうざ</rt></ruby>は、<ruby>請求書<rt>せいきゅうしょ</rt></ruby>に<ruby>書<rt>か</rt></ruby>いてあるものだけ<ruby>使<rt>つか</rt></ruby>ってください。</span></div><div class="ex-vi">Chỉ dùng tài khoản ngân hàng ghi trên hóa đơn.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w11.webp" alt="tên ngân hàng" loading="lazy"><div class="vtext"><div class="vja"><ruby>銀行名<rt>ぎんこうめい</rt></ruby></div><div class="ex-vi mean">tên ngân hàng</div></div><button class="play" data-audio="audio/l10-w11.mp3" aria-label="Nghe 銀行名"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l10-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>銀行名<rt>ぎんこうめい</rt></ruby>が<ruby>同<rt>おな</rt></ruby>じでも、<ruby>支店名<rt>してんめい</rt></ruby>まで<ruby>見<rt>み</rt></ruby>てください。</span></div><div class="ex-vi">Dù tên ngân hàng giống nhau, hãy xem đến cả tên chi nhánh.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w12.webp" alt="tên chi nhánh" loading="lazy"><div class="vtext"><div class="vja"><ruby>支店名<rt>してんめい</rt></ruby></div><div class="ex-vi mean">tên chi nhánh</div></div><button class="play" data-audio="audio/l10-w12.mp3" aria-label="Nghe 支店名"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l10-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>支店名<rt>してんめい</rt></ruby>が<ruby>請求書<rt>せいきゅうしょ</rt></ruby>と<ruby>違<rt>ちが</rt></ruby>うときは、<ruby>振込<rt>ふりこみ</rt></ruby>しないでください。</span></div><div class="ex-vi">Khi tên chi nhánh khác với tên ghi trên hóa đơn thì đừng chuyển khoản.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w13.webp" alt="số tài khoản" loading="lazy"><div class="vtext"><div class="vja"><ruby>口座番号<rt>こうざばんごう</rt></ruby></div><div class="ex-vi mean">số tài khoản</div></div><button class="play" data-audio="audio/l10-w13.mp3" aria-label="Nghe 口座番号"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l10-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>口座番号<rt>こうざばんごう</rt></ruby>は、<ruby>最後<rt>さいご</rt></ruby>の<ruby>数字<rt>すうじ</rt></ruby>まで<ruby>請求書<rt>せいきゅうしょ</rt></ruby>と<ruby>合<rt>あ</rt></ruby>わせてください。</span></div><div class="ex-vi">Hãy đối chiếu số tài khoản với hóa đơn đến tận chữ số cuối.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w14.webp" alt="tên chủ tài khoản" loading="lazy"><div class="vtext"><div class="vja"><ruby>名義<rt>めいぎ</rt></ruby></div><div class="ex-vi mean">tên chủ tài khoản</div></div><button class="play" data-audio="audio/l10-w14.mp3" aria-label="Nghe 名義"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Khớp số chưa đủ vì tên chủ tài khoản cũng phải đúng.</div><div class="vex"><button class="play sm" data-audio="audio/l10-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>口座番号<rt>こうざばんごう</rt></ruby>が<ruby>合<rt>あ</rt></ruby>っても、<ruby>名義<rt>めいぎ</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>うなら<ruby>止<rt>と</rt></ruby>めてください。</span></div><div class="ex-vi">Dù số tài khoản khớp, nếu tên chủ tài khoản khác thì hãy dừng.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w15.webp" alt="trễ hạn" loading="lazy"><div class="vtext"><div class="vja"><ruby>遅延<rt>ちえん</rt></ruby></div><div class="ex-vi mean">trễ hạn</div></div><button class="play" data-audio="audio/l10-w15.mp3" aria-label="Nghe 遅延"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l10-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>期日<rt>きじつ</rt></ruby>を<ruby>過<rt>す</rt></ruby>ぎた<ruby>未払<rt>みはら</rt></ruby>いは、<ruby>遅延<rt>ちえん</rt></ruby>として<ruby>先<rt>さき</rt></ruby>に<ruby>見<rt>み</rt></ruby>てください。</span></div><div class="ex-vi">Hãy ưu tiên kiểm tra khoản chưa thanh toán quá ngày đến hạn vì đó là khoản trễ hạn.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l10-w16.webp" alt="sót khoản phải trả" loading="lazy"><div class="vtext"><div class="vja"><ruby>支払漏れ<rt>しはらいもれ</rt></ruby></div><div class="ex-vi mean">sót khoản phải trả</div></div><button class="play" data-audio="audio/l10-w16.mp3" aria-label="Nghe 支払漏れ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Sót cả một khoản, khác với trả sai số tiền.</div><div class="vex"><button class="play sm" data-audio="audio/l10-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>表<rt>ひょう</rt></ruby>にない<ruby>請求書<rt>せいきゅうしょ</rt></ruby>がないか、もう<ruby>一度<rt>いちど</rt></ruby><ruby>確認<rt>かくにん</rt></ruby>して、<ruby>支払<rt>しはら</rt></ruby>い<ruby>漏<rt>も</rt></ruby>れを<ruby>防<rt>ふせ</rt></ruby>いでください。</span></div><div class="ex-vi">Hãy kiểm tra lại xem có hóa đơn nào chưa có trên bảng không để tránh sót khoản phải trả.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l10-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Buổi sáng ở bộ phận kế toán. Chị Nguyễn mở bảng dự chi. Trưởng phòng đứng cạnh màn hình.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l10-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>課長<rt>かちょう</rt></ruby></span><div class="ex-ja"><span>グエンさん、<ruby>今日<rt>きょう</rt></ruby>は<ruby>支払日<rt>しはらいび</rt></ruby>です。<ruby>支払予定表<rt>しはらいよていひょう</rt></ruby>を<ruby>開<rt>ひら</rt></ruby>いて、<ruby>未払<rt>みはら</rt></ruby>いの<ruby>行<rt>ぎょう</rt></ruby>を<ruby>見<rt>み</rt></ruby>てください。</span></div><div class="ex-vi">Nguyễn này, hôm nay là ngày thanh toán. Em hãy mở bảng dự chi và xem các dòng chưa thanh toán.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l10-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>ミナミ<ruby>商事<rt>しょうじ</rt></ruby>への<ruby>支払<rt>しはらい</rt></ruby>は、<ruby>期日<rt>きじつ</rt></ruby>が<ruby>今日<rt>きょう</rt></ruby>です。まだ<ruby>振込<rt>ふりこみ</rt></ruby>していません。</span></div><div class="ex-vi">Khoản thanh toán cho công ty thương mại Minami đến hạn hôm nay. Em chưa chuyển khoản.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l10-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>課長<rt>かちょう</rt></ruby></span><div class="ex-ja"><span>まず、<ruby>画面<rt>がめん</rt></ruby>の<ruby>番号<rt>ばんごう</rt></ruby>と<ruby>名義<rt>めいぎ</rt></ruby>を<ruby>請求書<rt>せいきゅうしょ</rt></ruby>と<ruby>比<rt>くら</rt></ruby>べてね。</span></div><div class="ex-vi">Trước hết, em so số tài khoản và tên chủ tài khoản trên màn hình với hóa đơn nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l10-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span><ruby>口座番号<rt>こうざばんごう</rt></ruby>の<ruby>最後<rt>さいご</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>います。<ruby>名義<rt>めいぎ</rt></ruby>も<ruby>別<rt>べつ</rt></ruby>の<ruby>会社<rt>かいしゃ</rt></ruby>です。</span></div><div class="ex-vi">Chữ số cuối của số tài khoản khác. Tên chủ tài khoản cũng là công ty khác.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l10-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>課長<rt>かちょう</rt></ruby></span><div class="ex-ja"><span>いったん<ruby>止<rt>と</rt></ruby>めて、<ruby>私<rt>わたし</rt></ruby>にその<ruby>画面<rt>がめん</rt></ruby>を<ruby>見<rt>み</rt></ruby>せて。<ruby>違<rt>ちが</rt></ruby>う<ruby>口座<rt>こうざ</rt></ruby>には<ruby>送<rt>おく</rt></ruby>れないからね。</span></div><div class="ex-vi">Em tạm dừng và cho anh xem màn hình đó. Mình không thể chuyển tiền vào tài khoản sai được.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l10-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span><ruby>承知<rt>しょうち</rt></ruby>しました。<ruby>期日<rt>きじつ</rt></ruby>が<ruby>今日<rt>きょう</rt></ruby>なので、<ruby>遅延<rt>ちえん</rt></ruby>にならないよう、<ruby>請求書<rt>せいきゅうしょ</rt></ruby>のとおりに<ruby>直<rt>なお</rt></ruby>してもいいですか。</span></div><div class="ex-vi">Vâng, em đã rõ. Hôm nay là ngày đến hạn, nên để không bị trễ hạn, em sửa theo hóa đơn được không anh?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l10-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>課長<rt>かちょう</rt></ruby></span><div class="ex-ja"><span><ruby>直<rt>なお</rt></ruby>したところを<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>確認<rt>かくにん</rt></ruby>してから<ruby>送<rt>おく</rt></ruby>ろう。<ruby>手数料<rt>てすうりょう</rt></ruby>は<ruby>表<rt>ひょう</rt></ruby>のとおりにしてね。</span></div><div class="ex-vi">Mình cùng kiểm tra chỗ đã sửa rồi mới chuyển nhé. Em xử lý phí theo bảng nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l10-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>振込<rt>ふりこみ</rt></ruby>が<ruby>終<rt>お</rt></ruby>わった<ruby>行<rt>ぎょう</rt></ruby>だけ<ruby>消込<rt>けしこ</rt></ruby>みをします。<ruby>終<rt>お</rt></ruby>わっていない<ruby>行<rt>ぎょう</rt></ruby>は、<ruby>未払<rt>みはら</rt></ruby>いのまま<ruby>残<rt>のこ</rt></ruby>します。</span></div><div class="ex-vi">Vâng. Em chỉ đánh dấu đã thanh toán cho những dòng chuyển khoản xong. Những dòng chưa chuyển xong, em sẽ giữ nguyên trạng thái chưa thanh toán.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Văn phòng và kế toán · Bài 10 · N4 VIP</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

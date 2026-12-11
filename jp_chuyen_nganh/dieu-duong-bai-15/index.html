@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Báo tình trạng bài tiết và da</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">排泄と皮膚を伝える</span><h1>Báo tình trạng bài tiết và da</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Báo tình trạng nước tiểu, phân và vùng da đỏ hoặc có dịch, không tự xử trí vết loét.</p>
+<section id="words">
+<h2>Từ vựng <small>· 18 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l15-w01.webp" alt="bài tiết" loading="lazy"><div class="vtext"><div class="vja"><ruby>排泄<rt>はいせつ</rt></ruby></div><div class="ex-vi mean">bài tiết</div></div><button class="play" data-audio="audio/l15-w01.mp3" aria-label="Nghe 排泄"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>排泄<rt>はいせつ</rt></ruby>は、<ruby>見<rt>み</rt></ruby>た<ruby>尿<rt>にょう</rt></ruby>と<ruby>便<rt>べん</rt></ruby>をそのまま<ruby>伝<rt>つた</rt></ruby>えてください。</span></div><div class="ex-vi">Về bài tiết, hãy báo đúng những gì quan sát được ở nước tiểu và phân.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w02.webp" alt="nước tiểu" loading="lazy"><div class="vtext"><div class="vja"><ruby>尿<rt>にょう</rt></ruby></div><div class="ex-vi mean">nước tiểu</div></div><button class="play" data-audio="audio/l15-w02.mp3" aria-label="Nghe 尿"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>尿<rt>にょう</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>が<ruby>違<rt>ちが</rt></ruby>って<ruby>見<rt>み</rt></ruby>えたら、<ruby>捨<rt>す</rt></ruby>てる<ruby>前<rt>まえ</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>えてください。</span></div><div class="ex-vi">Nếu thấy màu nước tiểu có vẻ khác thì hãy báo trước khi đổ đi.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w03.webp" alt="phân" loading="lazy"><div class="vtext"><div class="vja"><ruby>便<rt>べん</rt></ruby></div><div class="ex-vi mean">phân</div></div><button class="play" data-audio="audio/l15-w03.mp3" aria-label="Nghe 便"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>便<rt>べん</rt></ruby>の<ruby>形<rt>かたち</rt></ruby>は、<ruby>見<rt>み</rt></ruby>たまま<ruby>看護師長<rt>かんごしちょう</rt></ruby>に<ruby>言<rt>い</rt></ruby>ってください。</span></div><div class="ex-vi">Hãy nói với điều dưỡng trưởng đúng hình dạng phân mà bạn thấy.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w04.webp" alt="lượng nước tiểu" loading="lazy"><div class="vtext"><div class="vja"><ruby>尿量<rt>にょうりょう</rt></ruby></div><div class="ex-vi mean">lượng nước tiểu</div></div><button class="play" data-audio="audio/l15-w04.mp3" aria-label="Nghe 尿量"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>尿量<rt>にょうりょう</rt></ruby>が<ruby>前<rt>まえ</rt></ruby>より<ruby>少<rt>すく</rt></ruby>なくても、<ruby>原因<rt>げんいん</rt></ruby>は<ruby>自分<rt>じぶん</rt></ruby>で<ruby>決<rt>き</rt></ruby>めないでください。</span></div><div class="ex-vi">Dù lượng nước tiểu ít hơn trước, cũng đừng tự kết luận nguyên nhân.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w05.webp" alt="tiểu ra máu" loading="lazy"><div class="vtext"><div class="vja"><ruby>血尿<rt>けつにょう</rt></ruby></div><div class="ex-vi mean">tiểu ra máu</div></div><button class="play" data-audio="audio/l15-w05.mp3" aria-label="Nghe 血尿"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Nước tiểu có lẫn máu.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>痛<rt>いた</rt></ruby>くないと<ruby>言<rt>い</rt></ruby>っても、<ruby>血尿<rt>けつにょう</rt></ruby>はすぐ<ruby>伝<rt>つた</rt></ruby>えてください。</span></div><div class="ex-vi">Dù nói không đau, tiểu ra máu thì hãy báo ngay.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w06.webp" alt="tiêu chảy" loading="lazy"><div class="vtext"><div class="vja"><ruby>下痢<rt>げり</rt></ruby></div><div class="ex-vi mean">tiêu chảy</div></div><button class="play" data-audio="audio/l15-w06.mp3" aria-label="Nghe 下痢"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>下痢<rt>げり</rt></ruby>が<ruby>続<rt>つづ</rt></ruby>いていると<ruby>聞<rt>き</rt></ruby>いたら、<ruby>看護師長<rt>かんごしちょう</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>えてください。</span></div><div class="ex-vi">Nếu nghe nói người bệnh vẫn tiêu chảy, hãy báo điều dưỡng trưởng.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w07.webp" alt="táo bón" loading="lazy"><div class="vtext"><div class="vja"><ruby>便秘<rt>べんぴ</rt></ruby></div><div class="ex-vi mean">táo bón</div></div><button class="play" data-audio="audio/l15-w07.mp3" aria-label="Nghe 便秘"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>患者<rt>かんじゃ</rt></ruby>さんが「<ruby>便秘<rt>べんぴ</rt></ruby>で、お<ruby>腹<rt>なか</rt></ruby>が<ruby>張<rt>は</rt></ruby>っています」と<ruby>言<rt>い</rt></ruby>いました。</span></div><div class="ex-vi">Người bệnh nói: «Tôi bị táo bón và chướng bụng».</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w08.webp" alt="tiểu tiện, đại tiện không tự chủ" loading="lazy"><div class="vtext"><div class="vja"><ruby>失禁<rt>しっきん</rt></ruby></div><div class="ex-vi mean">tiểu tiện, đại tiện không tự chủ</div></div><button class="play" data-audio="audio/l15-w08.mp3" aria-label="Nghe 失禁"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Có thể là tiểu tiện hoặc đại tiện ngoài ý muốn.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>尿<rt>にょう</rt></ruby>を<ruby>出<rt>だ</rt></ruby>すつもりがないのに、<ruby>出<rt>で</rt></ruby>てしまうことを、<ruby>尿<rt>にょう</rt></ruby>の<ruby>失禁<rt>しっきん</rt></ruby>といいます。</span></div><div class="ex-vi">Nước tiểu ra ngoài ý muốn gọi là tiểu tiện không tự chủ.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w09.webp" alt="bô tiểu" loading="lazy"><div class="vtext"><div class="vja"><ruby>尿器<rt>にょうき</rt></ruby></div><div class="ex-vi mean">bô tiểu</div></div><button class="play" data-audio="audio/l15-w09.mp3" aria-label="Nghe 尿器"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>尿器<rt>にょうき</rt></ruby>の<ruby>中<rt>なか</rt></ruby>は、<ruby>捨<rt>す</rt></ruby>てる<ruby>前<rt>まえ</rt></ruby>に<ruby>色<rt>いろ</rt></ruby>を<ruby>見<rt>み</rt></ruby>てください。</span></div><div class="ex-vi">Hãy xem màu nước tiểu trong bô tiểu trước khi đổ đi.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w10.webp" alt="bồn cầu, bô đại tiện" loading="lazy"><div class="vtext"><div class="vja"><ruby>便器<rt>べんき</rt></ruby></div><div class="ex-vi mean">bồn cầu, bô đại tiện</div></div><button class="play" data-audio="audio/l15-w10.mp3" aria-label="Nghe 便器"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>便器<rt>べんき</rt></ruby>が<ruby>空<rt>から</rt></ruby>でも、<ruby>出<rt>で</rt></ruby>ていないと<ruby>聞<rt>き</rt></ruby>いたら<ruby>伝<rt>つた</rt></ruby>えてください。</span></div><div class="ex-vi">Bô đại tiện trống mà nghe nói chưa đi thì hãy báo.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w11.webp" alt="da" loading="lazy"><div class="vtext"><div class="vja"><ruby>皮膚<rt>ひふ</rt></ruby></div><div class="ex-vi mean">da</div></div><button class="play" data-audio="audio/l15-w11.mp3" aria-label="Nghe 皮膚"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>オムツを<ruby>開<rt>あ</rt></ruby>けたときに<ruby>見<rt>み</rt></ruby>た<ruby>皮膚<rt>ひふ</rt></ruby>を、そのまま<ruby>伝<rt>つた</rt></ruby>えてください。</span></div><div class="ex-vi">Hãy báo đúng tình trạng da quan sát được lúc mở tã.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w12.webp" alt="vết đỏ" loading="lazy"><div class="vtext"><div class="vja"><ruby>赤み<rt>あかみ</rt></ruby></div><div class="ex-vi mean">vết đỏ</div></div><button class="play" data-audio="audio/l15-w12.mp3" aria-label="Nghe 赤み"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>赤<rt>あか</rt></ruby>みがあっても、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>薬<rt>くすり</rt></ruby>を<ruby>塗<rt>ぬ</rt></ruby>らないでください。</span></div><div class="ex-vi">Có vết đỏ thì cũng đừng tự bôi thuốc.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w13.webp" alt="loét tì đè" loading="lazy"><div class="vtext"><div class="vja"><ruby>褥瘡<rt>じょくそう</rt></ruby></div><div class="ex-vi mean">loét tì đè</div></div><button class="play" data-audio="audio/l15-w13.mp3" aria-label="Nghe 褥瘡"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Vết loét do một vùng da bị tì đè kéo dài.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>褥瘡<rt>じょくそう</rt></ruby>のガーゼは、<ruby>看護師長<rt>かんごしちょう</rt></ruby>に<ruby>聞<rt>き</rt></ruby>いてから<ruby>触<rt>さわ</rt></ruby>ってください。</span></div><div class="ex-vi">Gạc chỗ loét tì đè thì hỏi điều dưỡng trưởng rồi hãy đụng tới.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w14.webp" alt="tì đè" loading="lazy"><div class="vtext"><div class="vja"><ruby>圧迫<rt>あっぱく</rt></ruby></div><div class="ex-vi mean">tì đè</div></div><button class="play" data-audio="audio/l15-w14.mp3" aria-label="Nghe 圧迫"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>圧迫<rt>あっぱく</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らすため、<ruby>看護師長<rt>かんごしちょう</rt></ruby>の<ruby>指示<rt>しじ</rt></ruby>に<ruby>従<rt>したが</rt></ruby>って<ruby>体<rt>からだ</rt></ruby>の<ruby>向<rt>む</rt></ruby>きを<ruby>変<rt>か</rt></ruby>えます。</span></div><div class="ex-vi">Để giảm tì đè, tôi đổi hướng nằm cho người bệnh theo chỉ dẫn của điều dưỡng trưởng.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w15.webp" alt="dịch tiết" loading="lazy"><div class="vtext"><div class="vja"><ruby>浸出液<rt>しんしゅつえき</rt></ruby></div><div class="ex-vi mean">dịch tiết</div></div><button class="play" data-audio="audio/l15-w15.mp3" aria-label="Nghe 浸出液"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>浸出液<rt>しんしゅつえき</rt></ruby>がついたガーゼは、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>外<rt>はず</rt></ruby>さないでください。</span></div><div class="ex-vi">Gạc có dịch tiết thì đừng tự tháo ra.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w16.webp" alt="gạc" loading="lazy"><div class="vtext"><div class="vja">ガーゼ</div><div class="ex-vi mean">gạc</div></div><button class="play" data-audio="audio/l15-w16.mp3" aria-label="Nghe ガーゼ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>濡<rt>ぬ</rt></ruby>れたガーゼは、<ruby>新<rt>あたら</rt></ruby>しいものと<ruby>自分<rt>じぶん</rt></ruby>で<ruby>替<rt>か</rt></ruby>えないでください。</span></div><div class="ex-vi">Gạc ướt thì đừng tự thay bằng cái mới.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w17.webp" alt="ẩm" loading="lazy"><div class="vtext"><div class="vja"><ruby>湿潤<rt>しつじゅん</rt></ruby></div><div class="ex-vi mean">ẩm</div></div><button class="play" data-audio="audio/l15-w17.mp3" aria-label="Nghe 湿潤"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e17.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>皮膚<rt>ひふ</rt></ruby>が<ruby>湿潤<rt>しつじゅん</rt></ruby>でも、ガーゼを<ruby>外<rt>はず</rt></ruby>して<ruby>乾<rt>かわ</rt></ruby>かさないでください。</span></div><div class="ex-vi">Da ẩm thì cũng đừng tháo gạc cho khô.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w18.webp" alt="tã" loading="lazy"><div class="vtext"><div class="vja">オムツ</div><div class="ex-vi mean">tã</div></div><button class="play" data-audio="audio/l15-w18.mp3" aria-label="Nghe オムツ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e18.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>オムツを<ruby>替<rt>か</rt></ruby>える<ruby>前<rt>まえ</rt></ruby>に、<ruby>患者<rt>かんじゃ</rt></ruby>さんに<ruby>声<rt>こえ</rt></ruby>をかけます。</span></div><div class="ex-vi">Trước khi thay tã, tôi nói với người bệnh.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l15-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Trong buồng, chị Nguyễn vừa xem tã, bô tiểu và bô đại tiện. Chị báo điều dưỡng trưởng và không tự xử trí chỗ da đỏ.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l15-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>看護師長<rt>かんごしちょう</rt></ruby></span><div class="ex-ja"><span>グエンさん、<ruby>今<rt>いま</rt></ruby><ruby>見<rt>み</rt></ruby>た<ruby>排泄<rt>はいせつ</rt></ruby>を、そのまま<ruby>言<rt>い</rt></ruby>ってください。<ruby>尿器<rt>にょうき</rt></ruby>と<ruby>便器<rt>べんき</rt></ruby>は<ruby>見<rt>み</rt></ruby>ましたか。</span></div><div class="ex-vi">Nguyễn này, em hãy nói đúng tình trạng bài tiết vừa quan sát được. Em xem bô tiểu và bô đại tiện chưa?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>尿<rt>にょう</rt></ruby>は<ruby>赤<rt>あか</rt></ruby>く<ruby>見<rt>み</rt></ruby>えました。<ruby>便<rt>べん</rt></ruby>は<ruby>水<rt>みず</rt></ruby>のようでした。</span></div><div class="ex-vi">Dạ. Nước tiểu nhìn có vẻ đỏ. Phân giống như nước.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>看護師長<rt>かんごしちょう</rt></ruby></span><div class="ex-ja"><span><ruby>色<rt>いろ</rt></ruby>や<ruby>形<rt>かたち</rt></ruby>だけで<ruby>病気<rt>びょうき</rt></ruby>を<ruby>決<rt>き</rt></ruby>めず、<ruby>見<rt>み</rt></ruby>たことを<ruby>記録<rt>きろく</rt></ruby>してください。<ruby>皮膚<rt>ひふ</rt></ruby>はどうでしたか。</span></div><div class="ex-vi">Em ghi lại điều đã thấy, đừng kết luận bệnh chỉ từ màu sắc hay hình dạng. Da thế nào?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>オムツを<ruby>替<rt>か</rt></ruby>えるときに、<ruby>赤<rt>あか</rt></ruby>みが<ruby>見<rt>み</rt></ruby>えました。<ruby>周<rt>まわ</rt></ruby>りも<ruby>湿<rt>しめ</rt></ruby>っていました。</span></div><div class="ex-vi">Khi thay tã, em thấy có vết đỏ. Vùng xung quanh cũng ẩm.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>看護師長<rt>かんごしちょう</rt></ruby></span><div class="ex-ja"><span>ガーゼにも<ruby>変化<rt>へんか</rt></ruby>はありましたか。<ruby>処置<rt>しょち</rt></ruby>は<ruby>私<rt>わたし</rt></ruby>と<ruby>一緒<rt>いっしょ</rt></ruby>にしましょう。</span></div><div class="ex-vi">Gạc có gì thay đổi không? Em cùng anh xử trí nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>ガーゼは<ruby>濡<rt>ぬ</rt></ruby>れていて、<ruby>浸出液<rt>しんしゅつえき</rt></ruby>がついていました。<ruby>自分<rt>じぶん</rt></ruby>では<ruby>外<rt>はず</rt></ruby>しません。<ruby>薬<rt>くすり</rt></ruby>も<ruby>塗<rt>ぬ</rt></ruby>りません。</span></div><div class="ex-vi">Gạc ướt và có dính dịch tiết. Em không tự tháo. Em cũng không bôi thuốc.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>看護師長<rt>かんごしちょう</rt></ruby></span><div class="ex-ja"><span><ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>見<rt>み</rt></ruby>に<ruby>行<rt>い</rt></ruby>きましょう。<ruby>尿<rt>にょう</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>のことは、<ruby>私<rt>わたし</rt></ruby>から<ruby>医師<rt>いし</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>します。</span></div><div class="ex-vi">Mình cùng đến xem nhé. Anh sẽ báo bác sĩ về màu nước tiểu.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>患者<rt>かんじゃ</rt></ruby>さんに<ruby>声<rt>こえ</rt></ruby>をかけてから、カーテンを<ruby>閉<rt>し</rt></ruby>めます。</span></div><div class="ex-vi">Dạ. Em sẽ nói với người bệnh rồi kéo rèm lại.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Điều dưỡng · Bài 15 · N4 VIP</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

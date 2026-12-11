@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Từ vựng tiếng Nhật chủ đề phim ảnh</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9;--n5:#16a34a;--n4:#0ea5e9;--n3:#8b5cf6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px calc(8px);padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+select.chip{padding-right:6px}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h3.sec{font-size:14px;margin:16px 2px 8px;color:var(--mut);font-weight:600}
+h3.sec small{font-weight:400}
+ol.words,ul.tiles,ul.pats{list-style:none;margin:0;padding:0}
+.word{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.word-main{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center}
+.word-main .play{grid-row:1/4}
+.word-ja{font-size:26px;font-weight:700;line-height:1.5}
+.word-sub{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:13px}
+.lv{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:0 6px}
+.lv-N5{background:var(--n5)}.lv-N4{background:var(--n4)}.lv-N3{background:var(--n3)}
+.word-mean{font-size:15px;margin-top:2px}
+.tr{display:block;color:var(--mut);font-size:13px}
+.chip [data-vi].translated{font-size:0}.chip [data-vi].translated .tr{font-size:13px;color:inherit}
+h2 small .tr,h3.sec small .tr{display:inline;font-size:inherit}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+.ex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.ex-ja{font-size:17px;line-height:1.9}
+.ex-ja b{color:var(--pri)}
+.ex-vi{font-size:14px;color:#374151}
+ul.pats .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}
+ul.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tile{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit}
+.tile:active,.tile.on{background:var(--pri2);border-color:var(--pri)}
+.tile-ja{font-size:18px;font-weight:700}.tile-vi{font-size:12px;color:var(--mut);text-align:center;line-height:1.3}
+.tree{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tree figcaption{font-weight:600;font-size:14px;margin-bottom:8px}
+.trow{margin-bottom:10px}.tlabel{font-size:12px;color:var(--mut);margin-bottom:4px}
+.tnodes{display:flex;flex-wrap:wrap;gap:8px}
+.node{flex:1 1 84px;min-width:84px;text-align:center;background:var(--bg);border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center}
+.node-ja{font-size:18px;font-weight:700}.node-pol{font-size:12px;color:var(--pri)}.node-vi{font-size:12px;color:var(--mut)}
+/* furigana / meaning toggles */
+body.nofuri rt{display:none}
+body.nomean .tr,body.nomean .word-mean,body.nomean .ex-vi{visibility:hidden}
+body.nomean .word-mean:active,body.nomean .ex-vi:active{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">映画</span><h1><span data-vi="Từ vựng tiếng Nhật chủ đề phim ảnh">Từ vựng tiếng Nhật chủ đề phim ảnh</span></h1></div>
+  <div class="ctrl">
+    <select id="lang" class="chip" aria-label="Language"></select>
+    <button id="t-furi" class="chip" aria-pressed="true"><span data-vi="Hiện furigana">Hiện furigana</span></button>
+    <button id="t-mean" class="chip" aria-pressed="true"><span data-vi="Hiện nghĩa">Hiện nghĩa</span></button>
+  </div>
+</header>
+<main>
+<h2><span data-vi="Danh sách từ vựng">Danh sách từ vựng</span> <small style="color:var(--mut);font-weight:400">· 27 <span data-vi="từ">từ</span></small></h2>
+<h3 class="sec"><span data-vi="Thể loại phim">Thể loại phim</span> <small>15 <span data-vi="từ">từ</span></small></h3><ol class="words">
+<li class="word" id="w-21a05e3b">
+  <div class="word-main">
+    <button class="play" data-audio="w-21a05e3b" aria-label="Play 映画"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>映画<rt>えいが</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">eiga</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="phim điện ảnh">phim điện ảnh</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-483f7ee3811e" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>週末<rt>しゅうまつ</rt></ruby>に<ruby>友達<rt>ともだち</rt></ruby>と<b><ruby>映画<rt>えいが</rt></ruby></b>を<ruby>見<rt>み</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます。</div><div class="ex-vi"><span data-vi="Cuối tuần tôi sẽ đi xem phim với bạn.">Cuối tuần tôi sẽ đi xem phim với bạn.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-2eee48ac">
+  <div class="word-main">
+    <button class="play" data-audio="w-2eee48ac" aria-label="Play アクション"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>アクション<rt>アクション</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">akushon</span></div>
+    <div class="word-mean"><span data-vi="phim hành động">phim hành động</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-ce291aea7b77" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>田中<rt>たなか</rt></ruby>さんは<b>アクション</b>が<ruby>好<rt>す</rt></ruby>きで、よく<ruby>映画館<rt>えいがかん</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます。</div><div class="ex-vi"><span data-vi="Anh Tanaka thích phim hành động nên hay đi rạp chiếu phim.">Anh Tanaka thích phim hành động nên hay đi rạp chiếu phim.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-9ad79097">
+  <div class="word-main">
+    <button class="play" data-audio="w-9ad79097" aria-label="Play コメディー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>コメディー<rt>コメディー</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">komedii</span></div>
+    <div class="word-mean"><span data-vi="phim hài">phim hài</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-905a5449276c" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b>コメディー</b>を<ruby>見<rt>み</rt></ruby>て、<ruby>家族<rt>かぞく</rt></ruby>みんなで<ruby>笑<rt>わら</rt></ruby>いました。</div><div class="ex-vi"><span data-vi="Cả nhà đã cùng cười khi xem phim hài.">Cả nhà đã cùng cười khi xem phim hài.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-32ac6ac5">
+  <div class="word-main">
+    <button class="play" data-audio="w-32ac6ac5" aria-label="Play ホラー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>ホラー<rt>ホラー</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">horaa</span></div>
+    <div class="word-mean"><span data-vi="phim kinh dị">phim kinh dị</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-391bc4b64900" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b>ホラー</b>は<ruby>怖<rt>こわ</rt></ruby>いので、<ruby>一人<rt>ひとり</rt></ruby>では<ruby>見<rt>み</rt></ruby>られません。</div><div class="ex-vi"><span data-vi="Phim kinh dị đáng sợ nên tôi không dám xem một mình.">Phim kinh dị đáng sợ nên tôi không dám xem một mình.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-4942816e">
+  <div class="word-main">
+    <button class="play" data-audio="w-4942816e" aria-label="Play SF"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>SF<rt>エスエフ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">esuefu</span></div>
+    <div class="word-mean"><span data-vi="phim khoa học viễn tưởng">phim khoa học viễn tưởng</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-b59ab4cd0079" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">リンさんは<ruby>宇宙<rt>うちゅう</rt></ruby>が<ruby>出<rt>で</rt></ruby>てくる<b>SF</b>が<ruby>好<rt>す</rt></ruby>きです。</div><div class="ex-vi"><span data-vi="Linh thích những bộ phim khoa học viễn tưởng về vũ trụ.">Linh thích những bộ phim khoa học viễn tưởng về vũ trụ.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-dd2fc1b5">
+  <div class="word-main">
+    <button class="play" data-audio="w-dd2fc1b5" aria-label="Play ファンタジー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>ファンタジー<rt>ファンタジー</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">fantajii</span></div>
+    <div class="word-mean"><span data-vi="phim giả tưởng">phim giả tưởng</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-135f4264185a" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b>ファンタジー</b>の<ruby>世界<rt>せかい</rt></ruby>では、<ruby>動物<rt>どうぶつ</rt></ruby>も<ruby>話<rt>はな</rt></ruby>します。</div><div class="ex-vi"><span data-vi="Trong thế giới phim giả tưởng, động vật cũng biết nói.">Trong thế giới phim giả tưởng, động vật cũng biết nói.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-1d1b6156">
+  <div class="word-main">
+    <button class="play" data-audio="w-1d1b6156" aria-label="Play ミステリー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>ミステリー<rt>ミステリー</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">misuterii</span></div>
+    <div class="word-mean"><span data-vi="phim trinh thám, bí ẩn">phim trinh thám, bí ẩn</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-d3ce503fa989" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">この<b>ミステリー</b>は、<ruby>最後<rt>さいご</rt></ruby>まで<ruby>答<rt>こた</rt></ruby>えがわかりませんでした。</div><div class="ex-vi"><span data-vi="Với tác phẩm trinh thám này, phải đến cuối tôi mới biết được lời giải.">Với tác phẩm trinh thám này, phải đến cuối tôi mới biết được lời giải.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-04f1f21d">
+  <div class="word-main">
+    <button class="play" data-audio="w-04f1f21d" aria-label="Play サスペンス"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>サスペンス<rt>サスペンス</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">sasupensu</span></div>
+    <div class="word-mean"><span data-vi="phim ly kỳ, hồi hộp">phim ly kỳ, hồi hộp</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-d36a79f9e085" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b>サスペンス</b>は、どきどきしながら<ruby>見<rt>み</rt></ruby>るのが<ruby>楽<rt>たの</rt></ruby>しいです。</div><div class="ex-vi"><span data-vi="Phim ly kỳ thì vừa xem vừa hồi hộp mới thú vị.">Phim ly kỳ thì vừa xem vừa hồi hộp mới thú vị.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-43fdfc50">
+  <div class="word-main">
+    <button class="play" data-audio="w-43fdfc50" aria-label="Play スリラー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>スリラー<rt>スリラー</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">suriraa</span></div>
+    <div class="word-mean"><span data-vi="phim giật gân">phim giật gân</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-2cb4b39a7aec" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b>スリラー</b>を<ruby>見<rt>み</rt></ruby>た<ruby>夜<rt>よる</rt></ruby>は、なかなか<ruby>眠<rt>ねむ</rt></ruby>れません。</div><div class="ex-vi"><span data-vi="Đêm nào xem phim giật gân xong là tôi khó ngủ.">Đêm nào xem phim giật gân xong là tôi khó ngủ.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-226e1d69">
+  <div class="word-main">
+    <button class="play" data-audio="w-226e1d69" aria-label="Play 恋愛映画"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>恋愛映画<rt>れんあいえいが</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">ren&#x27;aieiga</span></div>
+    <div class="word-mean"><span data-vi="phim tình cảm">phim tình cảm</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-08e47b5e7f89" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>恋愛映画<rt>れんあいえいが</rt></ruby></b>を<ruby>見<rt>み</rt></ruby>て、<ruby>泣<rt>な</rt></ruby>いてしまいました。</div><div class="ex-vi"><span data-vi="Xem phim tình cảm, tôi đã bật khóc.">Xem phim tình cảm, tôi đã bật khóc.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-733aa696">
+  <div class="word-main">
+    <button class="play" data-audio="w-733aa696" aria-label="Play ドキュメンタリー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>ドキュメンタリー<rt>ドキュメンタリー</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">dokyumentarii</span><span class="lv lv-N1">N1</span></div>
+    <div class="word-mean"><span data-vi="phim tài liệu">phim tài liệu</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-3c3d71b2d25c" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>海<rt>うみ</rt></ruby>の<ruby>生<rt>い</rt></ruby>き<ruby>物<rt>もの</rt></ruby>の<b>ドキュメンタリー</b>を<ruby>見<rt>み</rt></ruby>ました。</div><div class="ex-vi"><span data-vi="Tôi đã xem một bộ phim tài liệu về sinh vật biển.">Tôi đã xem một bộ phim tài liệu về sinh vật biển.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-30efcc3d">
+  <div class="word-main">
+    <button class="play" data-audio="w-30efcc3d" aria-label="Play アニメ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>アニメ<rt>アニメ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">anime</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="phim hoạt hình (anime)">phim hoạt hình (anime)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-ae786232a4ac" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>日本<rt>にほん</rt></ruby>の<b>アニメ</b>を<ruby>見<rt>み</rt></ruby>て、<ruby>日本語<rt>にほんご</rt></ruby>を<ruby>勉強<rt>べんきょう</rt></ruby>しています。</div><div class="ex-vi"><span data-vi="Tôi học tiếng Nhật bằng cách xem anime Nhật.">Tôi học tiếng Nhật bằng cách xem anime Nhật.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-131a169a">
+  <div class="word-main">
+    <button class="play" data-audio="w-131a169a" aria-label="Play 時代劇"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>時代劇<rt>じだいげき</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">jidaigeki</span></div>
+    <div class="word-mean"><span data-vi="phim cổ trang Nhật Bản">phim cổ trang Nhật Bản</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-2a16382cb7d9" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>時代劇<rt>じだいげき</rt></ruby></b>には、<ruby>着物<rt>きもの</rt></ruby>を<ruby>着<rt>き</rt></ruby>た<ruby>人<rt>ひと</rt></ruby>がたくさん<ruby>出<rt>で</rt></ruby>てきます。</div><div class="ex-vi"><span data-vi="Trong phim cổ trang có rất nhiều người mặc kimono.">Trong phim cổ trang có rất nhiều người mặc kimono.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-f6ef1613">
+  <div class="word-main">
+    <button class="play" data-audio="w-f6ef1613" aria-label="Play 戦争映画"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>戦争映画<rt>せんそうえいが</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">sensoueiga</span></div>
+    <div class="word-mean"><span data-vi="phim chiến tranh">phim chiến tranh</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-f7924fe0212a" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>戦争映画<rt>せんそうえいが</rt></ruby></b>を<ruby>見<rt>み</rt></ruby>て、<ruby>平和<rt>へいわ</rt></ruby>の<ruby>大切<rt>たいせつ</rt></ruby>さを<ruby>考<rt>かんが</rt></ruby>えました。</div><div class="ex-vi"><span data-vi="Xem phim chiến tranh, tôi đã suy nghĩ về giá trị của hòa bình.">Xem phim chiến tranh, tôi đã suy nghĩ về giá trị của hòa bình.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-bdc22ce9">
+  <div class="word-main">
+    <button class="play" data-audio="w-bdc22ce9" aria-label="Play 文芸映画"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>文芸映画<rt>ぶんげいえいが</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">bungeieiga</span></div>
+    <div class="word-mean"><span data-vi="phim chuyển thể văn học">phim chuyển thể văn học</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-bac0694bf67b" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">この<b><ruby>文芸映画<rt>ぶんげいえいが</rt></ruby></b>は<ruby>有名<rt>ゆうめい</rt></ruby>な<ruby>小説<rt>しょうせつ</rt></ruby>から<ruby>作<rt>つく</rt></ruby>られました。</div><div class="ex-vi"><span data-vi="Bộ phim chuyển thể văn học này được làm từ một cuốn tiểu thuyết nổi tiếng.">Bộ phim chuyển thể văn học này được làm từ một cuốn tiểu thuyết nổi tiếng.</span></div></div>
+  </div>
+</li>
+</ol>
+<h3 class="sec"><span data-vi="Người làm phim và nội dung">Người làm phim và nội dung</span> <small>12 <span data-vi="từ">từ</span></small></h3><ol class="words">
+<li class="word" id="w-a106db41">
+  <div class="word-main">
+    <button class="play" data-audio="w-a106db41" aria-label="Play 監督"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>監督<rt>かんとく</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kantoku</span><span class="lv lv-N2">N2</span></div>
+    <div class="word-mean"><span data-vi="đạo diễn">đạo diễn</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-49f9dacdda23" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">この<ruby>映画<rt>えいが</rt></ruby>の<b><ruby>監督<rt>かんとく</rt></ruby></b>は、まだ<ruby>二十代<rt>にじゅうだい</rt></ruby>だそうです。</div><div class="ex-vi"><span data-vi="Nghe nói đạo diễn của bộ phim này mới ngoài hai mươi tuổi.">Nghe nói đạo diễn của bộ phim này mới ngoài hai mươi tuổi.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-7d4aa901">
+  <div class="word-main">
+    <button class="play" data-audio="w-7d4aa901" aria-label="Play 俳優"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>俳優<rt>はいゆう</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">haiyuu</span><span class="lv lv-N4">N4</span></div>
+    <div class="word-mean"><span data-vi="diễn viên">diễn viên</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-79639dab122a" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>将来<rt>しょうらい</rt></ruby>は<b><ruby>俳優<rt>はいゆう</rt></ruby></b>になりたいです。</div><div class="ex-vi"><span data-vi="Sau này tôi muốn trở thành diễn viên.">Sau này tôi muốn trở thành diễn viên.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-d813c078">
+  <div class="word-main">
+    <button class="play" data-audio="w-d813c078" aria-label="Play 女優"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>女優<rt>じょゆう</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">joyuu</span></div>
+    <div class="word-mean"><span data-vi="nữ diễn viên">nữ diễn viên</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-0af92491761b" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>鈴木<rt>すずき</rt></ruby>さんの<ruby>夢<rt>ゆめ</rt></ruby>は<b><ruby>女優<rt>じょゆう</rt></ruby></b>になることです。</div><div class="ex-vi"><span data-vi="Ước mơ của chị Suzuki là trở thành nữ diễn viên.">Ước mơ của chị Suzuki là trở thành nữ diễn viên.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-37f95943">
+  <div class="word-main">
+    <button class="play" data-audio="w-37f95943" aria-label="Play 声優"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>声優<rt>せいゆう</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">seiyuu</span></div>
+    <div class="word-mean"><span data-vi="diễn viên lồng tiếng">diễn viên lồng tiếng</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-07403047619d" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">あの<b><ruby>声優<rt>せいゆう</rt></ruby></b>は、いろいろな<ruby>声<rt>こえ</rt></ruby>を<ruby>出<rt>だ</rt></ruby>すことができます。</div><div class="ex-vi"><span data-vi="Diễn viên lồng tiếng đó có thể tạo ra nhiều giọng nói khác nhau.">Diễn viên lồng tiếng đó có thể tạo ra nhiều giọng nói khác nhau.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-5675802d">
+  <div class="word-main">
+    <button class="play" data-audio="w-5675802d" aria-label="Play 主人公"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>主人公<rt>しゅじんこう</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">shujinkou</span><span class="lv lv-N4">N4</span></div>
+    <div class="word-mean"><span data-vi="nhân vật chính">nhân vật chính</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-40400d3876c2" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>映画<rt>えいが</rt></ruby>の<b><ruby>主人公<rt>しゅじんこう</rt></ruby></b>はとても<ruby>強<rt>つよ</rt></ruby>い<ruby>女<rt>おんな</rt></ruby>の<ruby>子<rt>こ</rt></ruby>でした。</div><div class="ex-vi"><span data-vi="Nhân vật chính của bộ phim là một cô gái rất mạnh mẽ.">Nhân vật chính của bộ phim là một cô gái rất mạnh mẽ.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-5a4977fe">
+  <div class="word-main">
+    <button class="play" data-audio="w-5a4977fe" aria-label="Play キャラクター"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>キャラクター<rt>キャラクター</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kyarakutaa</span></div>
+    <div class="word-mean"><span data-vi="nhân vật">nhân vật</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-49377e16fb46" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">この<ruby>映画<rt>えいが</rt></ruby>でいちばん<ruby>好<rt>す</rt></ruby>きな<b>キャラクター</b>はだれですか。</div><div class="ex-vi"><span data-vi="Nhân vật bạn thích nhất trong bộ phim này là ai?">Nhân vật bạn thích nhất trong bộ phim này là ai?</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-eced56c7">
+  <div class="word-main">
+    <button class="play" data-audio="w-eced56c7" aria-label="Play 敵"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>敵<rt>てき</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">teki</span><span class="lv lv-N2">N2</span></div>
+    <div class="word-mean"><span data-vi="kẻ thù, phe địch">kẻ thù, phe địch</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-45273de95448" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>主人公<rt>しゅじんこう</rt></ruby>は<b><ruby>敵<rt>てき</rt></ruby></b>とも<ruby>友達<rt>ともだち</rt></ruby>になりました。</div><div class="ex-vi"><span data-vi="Nhân vật chính đã kết bạn với cả kẻ thù.">Nhân vật chính đã kết bạn với cả kẻ thù.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-e6d73872">
+  <div class="word-main">
+    <button class="play" data-audio="w-e6d73872" aria-label="Play 場面"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>場面<rt>ばめん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">bamen</span><span class="lv lv-N2">N2</span></div>
+    <div class="word-mean"><span data-vi="cảnh, phân cảnh">cảnh, phân cảnh</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-d0b42c42fffe" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">あの<b><ruby>場面<rt>ばめん</rt></ruby></b>で<ruby>流<rt>なが</rt></ruby>れた<ruby>音楽<rt>おんがく</rt></ruby>がとてもよかったです。</div><div class="ex-vi"><span data-vi="Bản nhạc vang lên trong cảnh đó rất hay.">Bản nhạc vang lên trong cảnh đó rất hay.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-5d41bb7a">
+  <div class="word-main">
+    <button class="play" data-audio="w-5d41bb7a" aria-label="Play 字幕"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>字幕<rt>じまく</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">jimaku</span></div>
+    <div class="word-mean"><span data-vi="phụ đề">phụ đề</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-bb05eb4f50fc" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>字幕<rt>じまく</rt></ruby></b>なしで<ruby>日本<rt>にほん</rt></ruby>の<ruby>映画<rt>えいが</rt></ruby>を<ruby>見<rt>み</rt></ruby>たいです。</div><div class="ex-vi"><span data-vi="Tôi muốn xem phim Nhật mà không cần phụ đề.">Tôi muốn xem phim Nhật mà không cần phụ đề.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-bda0c962">
+  <div class="word-main">
+    <button class="play" data-audio="w-bda0c962" aria-label="Play 吹き替え"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>吹き替え<rt>ふきかえ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">fukikae</span></div>
+    <div class="word-mean"><span data-vi="lồng tiếng (bản lồng tiếng)">lồng tiếng (bản lồng tiếng)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-d2ed37caf005" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>子<rt>こ</rt></ruby>どもと<ruby>見<rt>み</rt></ruby>るときは、<b><ruby>吹<rt>ふ</rt></ruby>き<ruby>替<rt>か</rt></ruby>え</b>を<ruby>選<rt>えら</rt></ruby>びます。</div><div class="ex-vi"><span data-vi="Khi xem cùng con, tôi chọn bản lồng tiếng.">Khi xem cùng con, tôi chọn bản lồng tiếng.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-1c46c804">
+  <div class="word-main">
+    <button class="play" data-audio="w-1c46c804" aria-label="Play 上映"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>上映<rt>じょうえい</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">jouei</span></div>
+    <div class="word-mean"><span data-vi="trình chiếu (ở rạp)">trình chiếu (ở rạp)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-4538bc021e33" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">その<ruby>映画<rt>えいが</rt></ruby>は<ruby>来週<rt>らいしゅう</rt></ruby>から<b><ruby>上映<rt>じょうえい</rt></ruby></b>されます。</div><div class="ex-vi"><span data-vi="Bộ phim đó sẽ được chiếu ở rạp từ tuần sau.">Bộ phim đó sẽ được chiếu ở rạp từ tuần sau.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-7648a5f9">
+  <div class="word-main">
+    <button class="play" data-audio="w-7648a5f9" aria-label="Play 放送する"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>放送する<rt>ほうそう する</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">housou suru</span></div>
+    <div class="word-mean"><span data-vi="phát sóng">phát sóng</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-ec66d8ca6db1" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>今夜<rt>こんや</rt></ruby><ruby>九時<rt>くじ</rt></ruby>から、テレビで<ruby>映画<rt>えいが</rt></ruby>を<b><ruby>放送<rt>ほうそう</rt></ruby></b>します。</div><div class="ex-vi"><span data-vi="Từ chín giờ tối nay, tivi sẽ phát sóng một bộ phim.">Từ chín giờ tối nay, tivi sẽ phát sóng một bộ phim.</span></div></div>
+  </div>
+</li>
+</ol>
+<h2><span data-vi="Bảng tranh từ vựng">Bảng tranh từ vựng</span></h2>
+<p style="margin:0 2px 8px;color:var(--mut);font-size:13px"><span data-vi="Chạm vào tranh để nghe phát âm">Chạm vào tranh để nghe phát âm</span></p>
+<figure class="tree"><figcaption><span data-vi=""></span></figcaption></figure>
+<ul class="tiles"><li><button class="tile" data-audio="w-21a05e3b"><img src="images/e-1f3ac.webp" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>映画<rt>えいが</rt></ruby></span><span class="tile-vi"><span data-vi="phim điện ảnh">phim điện ảnh</span></span></button></li><li><button class="tile" data-audio="w-2eee48ac"><img src="images/e-1f4a5.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>アクション<rt>アクション</rt></ruby></span><span class="tile-vi"><span data-vi="phim hành động">phim hành động</span></span></button></li><li><button class="tile" data-audio="w-9ad79097"><img src="images/e-1f602.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>コメディー<rt>コメディー</rt></ruby></span><span class="tile-vi"><span data-vi="phim hài">phim hài</span></span></button></li><li><button class="tile" data-audio="w-32ac6ac5"><img src="images/e-1f47b.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>ホラー<rt>ホラー</rt></ruby></span><span class="tile-vi"><span data-vi="phim kinh dị">phim kinh dị</span></span></button></li><li><button class="tile" data-audio="w-4942816e"><img src="images/e-1f680.webp" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>SF<rt>エスエフ</rt></ruby></span><span class="tile-vi"><span data-vi="phim khoa học viễn tưởng">phim khoa học viễn tưởng</span></span></button></li><li><button class="tile" data-audio="w-dd2fc1b5"><img src="images/e-1f9d9.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>ファンタジー<rt>ファンタジー</rt></ruby></span><span class="tile-vi"><span data-vi="phim giả tưởng">phim giả tưởng</span></span></button></li><li><button class="tile" data-audio="w-1d1b6156"><img src="images/e-1f575.webp" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>ミステリー<rt>ミステリー</rt></ruby></span><span class="tile-vi"><span data-vi="phim trinh thám, bí ẩn">phim trinh thám, bí ẩn</span></span></button></li><li><button class="tile" data-audio="w-226e1d69"><img src="images/e-1f495.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>恋愛映画<rt>れんあいえいが</rt></ruby></span><span class="tile-vi"><span data-vi="phim tình cảm">phim tình cảm</span></span></button></li><li><button class="tile" data-audio="w-733aa696"><img src="images/e-1f3a5.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>ドキュメンタリー<rt>ドキュメンタリー</rt></ruby></span><span class="tile-vi"><span data-vi="phim tài liệu">phim tài liệu</span></span></button></li><li><button class="tile" data-audio="w-131a169a"><img src="images/e-1f3ef.webp" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>時代劇<rt>じだいげき</rt></ruby></span><span class="tile-vi"><span data-vi="phim cổ trang Nhật Bản">phim cổ trang Nhật Bản</span></span></button></li><li><button class="tile" data-audio="w-f6ef1613"><img src="images/e-1fa96.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>戦争映画<rt>せんそうえいが</rt></ruby></span><span class="tile-vi"><span data-vi="phim chiến tranh">phim chiến tranh</span></span></button></li><li><button class="tile" data-audio="w-a106db41"><img src="images/e-1f4e3.webp" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>監督<rt>かんとく</rt></ruby></span><span class="tile-vi"><span data-vi="đạo diễn">đạo diễn</span></span></button></li><li><button class="tile" data-audio="w-7d4aa901"><img src="images/e-1f3ad.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>俳優<rt>はいゆう</rt></ruby></span><span class="tile-vi"><span data-vi="diễn viên">diễn viên</span></span></button></li><li><button class="tile" data-audio="w-37f95943"><img src="images/e-1f399.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>声優<rt>せいゆう</rt></ruby></span><span class="tile-vi"><span data-vi="diễn viên lồng tiếng">diễn viên lồng tiếng</span></span></button></li><li><button class="tile" data-audio="w-5d41bb7a"><img src="images/e-1f4ac.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>字幕<rt>じまく</rt></ruby></span><span class="tile-vi"><span data-vi="phụ đề">phụ đề</span></span></button></li><li><button class="tile" data-audio="w-1c46c804"><img src="images/e-1f4fd.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>上映<rt>じょうえい</rt></ruby></span><span class="tile-vi"><span data-vi="trình chiếu (ở rạp)">trình chiếu (ở rạp)</span></span></button></li><li><button class="tile" data-audio="w-7648a5f9"><img src="images/e-1f4e1.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>放送する<rt>ほうそう する</rt></ruby></span><span class="tile-vi"><span data-vi="phát sóng">phát sóng</span></span></button></li></ul>
+<h2><span data-vi="Mẫu câu dùng ngay">Mẫu câu dùng ngay</span></h2>
+<ul class="pats"><li class="ex"><button class="play sm" data-audio="s-4a13c8c40e1f" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><ruby>週末<rt>しゅうまつ</rt></ruby>、<ruby>友達<rt>ともだち</rt></ruby>と<ruby>映画<rt>えいが</rt></ruby>を<ruby>見<rt>み</rt></ruby>に<ruby>行<rt>い</rt></ruby>きます。</div><div class="ex-vi"><span data-vi="Cuối tuần tôi đi xem phim với bạn.">Cuối tuần tôi đi xem phim với bạn.</span></div></div></li><li class="ex"><button class="play sm" data-audio="s-0fa32c727719" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><ruby>字幕<rt>じまく</rt></ruby>なしでアニメを<ruby>見<rt>み</rt></ruby>たいです。</div><div class="ex-vi"><span data-vi="Tôi muốn xem anime không cần phụ đề.">Tôi muốn xem anime không cần phụ đề.</span></div></div></li><li class="ex"><button class="play sm" data-audio="s-c19bc6fcc5e2" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja">この<ruby>映画<rt>えいが</rt></ruby>の<ruby>主人公<rt>しゅじんこう</rt></ruby>はとてもかっこいいです。</div><div class="ex-vi"><span data-vi="Nhân vật chính của phim này rất ngầu.">Nhân vật chính của phim này rất ngầu.</span></div></div></li></ul>
+</main>
+<footer>家族 · 27</footer>
+<script id="cd-i18n" type="application/json">{"en":[],"id":[],"th":[],"hi":[],"bn":[],"ne":[],"my":[],"enMap":{},"idMap":{},"thMap":{},"hiMap":{},"bnMap":{},"neMap":{},"myMap":{}}</script>
+<script>
+(function(){
+  var LS={lang:'jlpt_ux_lang',furi:'cd_furi',mean:'cd_mean'};
+  var I18N=JSON.parse(document.getElementById('cd-i18n').textContent);
+  var LANGS={vi:'Tiếng Việt',en:'English',id:'Indonesia',th:'ไทย',hi:'हिन्दी',bn:'বাংলা',ne:'नेपाली',my:'မြန်မာ'};
+  function q(s,r){return (r||document).querySelector(s)}
+  function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+  function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var m=(location.search.match(/[?&]lang=([a-z]{2})/i)||[])[1];
+  var lang=(m||get(LS.lang,'en')).toLowerCase(); if(!LANGS[lang]) lang='en';
+  function applyLang(l){
+    lang=l; set(LS.lang,l); document.documentElement.lang=l==='vi'?'vi':l;
+    qa('.tr').forEach(function(n){n.parentNode.classList.remove('translated');n.remove()});
+    if(l!=='vi'){
+      var map=I18N[l+'Map']||{};
+      qa('[data-vi]').forEach(function(n){
+        var s=map[n.getAttribute('data-vi')]; if(!s) return;
+        var e=document.createElement('span'); e.className='tr'; e.textContent=s; n.appendChild(e); n.classList.add('translated');
+      });
+    }
+    var sel=q('#lang'); if(sel) sel.value=l;
+    var h=I18N[l+'Map']&&I18N[l+'Map'][document.title];
+  }
+  // controls
+  var sel=q('#lang');
+  Object.keys(LANGS).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=LANGS[k];sel.appendChild(o)});
+  sel.addEventListener('change',function(){applyLang(sel.value)});
+  function toggle(id,key,cls,inv){
+    var b=q(id),on=get(key,inv?'0':'1')==='1';
+    function paint(){document.body.classList.toggle(cls,inv?on:!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi',LS.furi,'nofuri',false);
+  toggle('#t-mean',LS.mean,'nomean',false);
+  // audio
+  var audio=new Audio(),cur=null; audio.preload='none';
+  function stop(){if(cur){cur.classList.remove('on');cur=null}}
+  audio.addEventListener('ended',stop); audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; audio.pause(); stop(); if(same) return;
+    cur=b; b.classList.add('on'); audio.src='audio/'+b.getAttribute('data-audio')+'.mp3';
+    var p=audio.play(); if(p&&p.catch) p.catch(stop);
+  });
+  // báo cho app Flutter nếu có kênh MinnaHost
+  try{ if(window.MinnaHost&&MinnaHost.postMessage) MinnaHost.postMessage(JSON.stringify({type:'ready',topic:'gia-dinh'})) }catch(e){}
+  applyLang(lang);
+})();
+</script>
+</body></html>

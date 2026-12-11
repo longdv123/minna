@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ghi số đo ra giấy</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">測った値を紙に残す</span><h1>Ghi số đo ra giấy</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Ghi đúng số đo thực tế cùng đơn vị và vị trí đo vào phiếu ghi, và báo cáo số ngoài giới hạn trước khi đo lại.</p>
+<section id="words">
+<h2>Từ vựng <small>· 16 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l19-w01.webp" alt="đo" loading="lazy"><div class="vtext"><div class="vja"><ruby>測定<rt>そくてい</rt></ruby></div><div class="ex-vi mean">đo</div></div><button class="play" data-audio="audio/l19-w01.mp3" aria-label="Nghe 測定"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l19-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>測定<rt>そくてい</rt></ruby>はこの<ruby>記録用紙<rt>きろくようし</rt></ruby>の<ruby>位置<rt>いち</rt></ruby>だけでやって、<ruby>隣<rt>となり</rt></ruby>の<ruby>部材<rt>ぶざい</rt></ruby>は<ruby>今日<rt>きょう</rt></ruby><ruby>測<rt>はか</rt></ruby>らないでね。</span></div><div class="ex-vi">Chỉ đo tại vị trí ghi trên phiếu ghi này. Hôm nay đừng đo chi tiết bên cạnh nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w02.webp" alt="số đo thực tế" loading="lazy"><div class="vtext"><div class="vja"><ruby>実測値<rt>じっそくち</rt></ruby></div><div class="ex-vi mean">số đo thực tế</div></div><button class="play" data-audio="audio/l19-w02.mp3" aria-label="Nghe 実測値"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là số đo đọc được trực tiếp từ dụng cụ đo.</div><div class="vex"><button class="play sm" data-audio="audio/l19-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>実測値<rt>じっそくち</rt></ruby>は<ruby>見<rt>み</rt></ruby>た<ruby>数<rt>かず</rt></ruby>のままで、<ruby>上限<rt>じょうげん</rt></ruby>の<ruby>数<rt>かず</rt></ruby>に<ruby>直<rt>なお</rt></ruby>さないでね。</span></div><div class="ex-vi">Em giữ nguyên số đo thực tế đúng như số nhìn thấy. Đừng sửa thành số giới hạn trên nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w03.webp" alt="dung sai" loading="lazy"><div class="vtext"><div class="vja"><ruby>公差<rt>こうさ</rt></ruby></div><div class="ex-vi mean">dung sai</div></div><button class="play" data-audio="audio/l19-w03.mp3" aria-label="Nghe 公差"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là độ chênh giữa kích thước giới hạn lớn nhất và nhỏ nhất.</div><div class="vex"><button class="play sm" data-audio="audio/l19-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>公差<rt>こうさ</rt></ruby>が<ruby>小<rt>ちい</rt></ruby>さい<ruby>部材<rt>ぶざい</rt></ruby>なので、<ruby>指定<rt>してい</rt></ruby>の<ruby>測定器<rt>そくていき</rt></ruby>で<ruby>確<rt>たし</rt></ruby>かめてね。</span></div><div class="ex-vi">Chi tiết này có dung sai nhỏ nên em kiểm tra bằng dụng cụ đo được chỉ định nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w04.webp" alt="giới hạn trên" loading="lazy"><div class="vtext"><div class="vja"><ruby>上限<rt>じょうげん</rt></ruby></div><div class="ex-vi mean">giới hạn trên</div></div><button class="play" data-audio="audio/l19-w04.mp3" aria-label="Nghe 上限"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l19-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>上限<rt>じょうげん</rt></ruby>を<ruby>超<rt>こ</rt></ruby>えた<ruby>数<rt>かず</rt></ruby>は、<ruby>上限<rt>じょうげん</rt></ruby>の<ruby>数<rt>かず</rt></ruby>に<ruby>書<rt>か</rt></ruby>き<ruby>換<rt>か</rt></ruby>えないでね。</span></div><div class="ex-vi">Số vượt giới hạn trên thì đừng viết lại thành đúng số giới hạn trên nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w05.webp" alt="giới hạn dưới" loading="lazy"><div class="vtext"><div class="vja"><ruby>下限<rt>かげん</rt></ruby></div><div class="ex-vi mean">giới hạn dưới</div></div><button class="play" data-audio="audio/l19-w05.mp3" aria-label="Nghe 下限"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l19-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>下限<rt>かげん</rt></ruby>より<ruby>小<rt>ちい</rt></ruby>さい<ruby>数<rt>かず</rt></ruby>も、<ruby>小<rt>ちい</rt></ruby>さいまま<ruby>書<rt>か</rt></ruby>いて<ruby>隠<rt>かく</rt></ruby>さないでね。</span></div><div class="ex-vi">Với số nhỏ hơn giới hạn dưới, em cũng ghi nguyên số đo và đừng giấu nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w06.webp" alt="thước kẹp" loading="lazy"><div class="vtext"><div class="vja">ノギス</div><div class="ex-vi mean">thước kẹp</div></div><button class="play" data-audio="audio/l19-w06.mp3" aria-label="Nghe ノギス"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là dụng cụ đo chiều dày hoặc các kích thước nhỏ trong tầm đo của thước.</div><div class="vex"><button class="play sm" data-audio="audio/l19-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>部材<rt>ぶざい</rt></ruby>の<ruby>厚<rt>あつ</rt></ruby>さはノギスで<ruby>測<rt>はか</rt></ruby>って、<ruby>口<rt>くち</rt></ruby>を<ruby>斜<rt>なな</rt></ruby>めに<ruby>当<rt>あ</rt></ruby>てないでね。</span></div><div class="ex-vi">Em dùng thước kẹp đo chiều dày chi tiết. Đừng đặt má thước nghiêng nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w07.webp" alt="thước cuộn" loading="lazy"><div class="vtext"><div class="vja">コンベックス</div><div class="ex-vi mean">thước cuộn</div></div><button class="play" data-audio="audio/l19-w07.mp3" aria-label="Nghe コンベックス"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là thước dây thép cuộn trong hộp, dùng để đo cạnh dài.</div><div class="vex"><button class="play sm" data-audio="audio/l19-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>長<rt>なが</rt></ruby>い<ruby>辺<rt>へん</rt></ruby>はコンベックスで<ruby>測<rt>はか</rt></ruby>って、ノギスで<ruby>届<rt>とど</rt></ruby>かせようとしないでね。</span></div><div class="ex-vi">Cạnh dài thì đo bằng thước cuộn. Đừng cố dùng thước kẹp không đủ tầm đo nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w08.webp" alt="phiếu ghi" loading="lazy"><div class="vtext"><div class="vja"><ruby>記録用紙<rt>きろくようし</rt></ruby></div><div class="ex-vi mean">phiếu ghi</div></div><button class="play" data-audio="audio/l19-w08.mp3" aria-label="Nghe 記録用紙"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l19-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>記録用紙<rt>きろくようし</rt></ruby>の<ruby>実測値<rt>じっそくち</rt></ruby>は、<ruby>測<rt>はか</rt></ruby>ったその<ruby>場<rt>ば</rt></ruby>で<ruby>書<rt>か</rt></ruby>いてね。</span></div><div class="ex-vi">Số đo thực tế trên phiếu ghi thì hãy viết ngay tại chỗ vừa đo nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w09.webp" alt="vị trí đo" loading="lazy"><div class="vtext"><div class="vja"><ruby>測定位置<rt>そくていいち</rt></ruby></div><div class="ex-vi mean">vị trí đo</div></div><button class="play" data-audio="audio/l19-w09.mp3" aria-label="Nghe 測定位置"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l19-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>測定位置<rt>そくていいち</rt></ruby>が<ruby>空<rt>あ</rt></ruby>いていると、どの<ruby>辺<rt>へん</rt></ruby>の<ruby>数<rt>かず</rt></ruby>か<ruby>分<rt>わ</rt></ruby>からないから<ruby>書<rt>か</rt></ruby>いてね。</span></div><div class="ex-vi">Em nhớ ghi vị trí đo nhé, vì để trống thì không biết số đo đó thuộc cạnh nào.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w10.webp" alt="ngoài giới hạn" loading="lazy"><div class="vtext"><div class="vja"><ruby>範囲外<rt>はんいがい</rt></ruby></div><div class="ex-vi mean">ngoài giới hạn</div></div><button class="play" data-audio="audio/l19-w10.mp3" aria-label="Nghe 範囲外"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l19-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>範囲外<rt>はんいがい</rt></ruby>の<ruby>数<rt>かず</rt></ruby>を<ruby>消<rt>け</rt></ruby>してから<ruby>測<rt>はか</rt></ruby>り<ruby>直<rt>なお</rt></ruby>さないで、<ruby>先<rt>さき</rt></ruby>に<ruby>残<rt>のこ</rt></ruby>してね。</span></div><div class="ex-vi">Em giữ lại số đo ngoài giới hạn trước khi đo lại nhé. Đừng xóa số đó.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w11.webp" alt="đo lại" loading="lazy"><div class="vtext"><div class="vja"><ruby>再測定<rt>さいそくてい</rt></ruby></div><div class="ex-vi mean">đo lại</div></div><button class="play" data-audio="audio/l19-w11.mp3" aria-label="Nghe 再測定"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l19-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>再測定<rt>さいそくてい</rt></ruby>しても<ruby>同<rt>おな</rt></ruby>じ<ruby>数<rt>かず</rt></ruby>なら、その<ruby>数<rt>かず</rt></ruby>をそのまま<ruby>報告<rt>ほうこく</rt></ruby>してね。</span></div><div class="ex-vi">Đo lại vẫn ra cùng số thì hãy báo cáo đúng số đó nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w12.webp" alt="hiệu chuẩn" loading="lazy"><div class="vtext"><div class="vja"><ruby>校正<rt>こうせい</rt></ruby></div><div class="ex-vi mean">hiệu chuẩn</div></div><button class="play" data-audio="audio/l19-w12.mp3" aria-label="Nghe 校正"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là việc so sánh số chỉ của dụng cụ đo với chuẩn để xác định sai lệch.</div><div class="vex"><button class="play sm" data-audio="audio/l19-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>校正<rt>こうせい</rt></ruby>が<ruby>終<rt>お</rt></ruby>わっていない<ruby>測定器<rt>そくていき</rt></ruby>は、ゼロに<ruby>戻<rt>もど</rt></ruby>っても<ruby>使<rt>つか</rt></ruby>わないでね。</span></div><div class="ex-vi">Dụng cụ đo chưa hiệu chuẩn xong thì dù về không cũng đừng dùng nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w13.webp" alt="điểm không" loading="lazy"><div class="vtext"><div class="vja"><ruby>ゼロ点<rt>ゼロてん</rt></ruby></div><div class="ex-vi mean">điểm không</div></div><button class="play" data-audio="audio/l19-w13.mp3" aria-label="Nghe ゼロ点"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là mốc số không của dụng cụ đo.</div><div class="vex"><button class="play sm" data-audio="audio/l19-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>口<rt>くち</rt></ruby>を<ruby>閉<rt>と</rt></ruby>じてゼロ<ruby>点<rt>てん</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>らないノギスは、<ruby>今日<rt>きょう</rt></ruby>は<ruby>使<rt>つか</rt></ruby>わないでね。</span></div><div class="ex-vi">Thước kẹp khép má mà không về điểm không thì hôm nay đừng dùng nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w14.webp" alt="sót chưa ghi" loading="lazy"><div class="vtext"><div class="vja"><ruby>記入漏れ<rt>きにゅうもれ</rt></ruby></div><div class="ex-vi mean">sót chưa ghi</div></div><button class="play" data-audio="audio/l19-w14.mp3" aria-label="Nghe 記入漏れ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l19-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>単位<rt>たんい</rt></ruby>の<ruby>記入漏<rt>きにゅうも</rt></ruby>れが<ruby>一<rt>ひと</rt></ruby>つでもあったら、その<ruby>紙<rt>かみ</rt></ruby>は<ruby>出<rt>だ</rt></ruby>さないでね。</span></div><div class="ex-vi">Sót chưa ghi đơn vị dù một ô thì đừng nộp tờ đó nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w15.webp" alt="đơn vị" loading="lazy"><div class="vtext"><div class="vja"><ruby>単位<rt>たんい</rt></ruby></div><div class="ex-vi mean">đơn vị</div></div><button class="play" data-audio="audio/l19-w15.mp3" aria-label="Nghe 単位"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l19-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>実測値<rt>じっそくち</rt></ruby>の<ruby>横<rt>よこ</rt></ruby>に<ruby>単位<rt>たんい</rt></ruby>がないと、<ruby>別<rt>べつ</rt></ruby>の<ruby>読<rt>よ</rt></ruby>み<ruby>方<rt>かた</rt></ruby>になるから<ruby>書<rt>か</rt></ruby>いてね。</span></div><div class="ex-vi">Em nhớ ghi đơn vị bên cạnh số đo thực tế để tránh bị hiểu theo cách khác nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l19-w16.webp" alt="dụng cụ đo" loading="lazy"><div class="vtext"><div class="vja"><ruby>測定器<rt>そくていき</rt></ruby></div><div class="ex-vi mean">dụng cụ đo</div></div><button class="play" data-audio="audio/l19-w16.mp3" aria-label="Nghe 測定器"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l19-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>測定器<rt>そくていき</rt></ruby>を<ruby>替<rt>か</rt></ruby>えたら、どの<ruby>器具<rt>きぐ</rt></ruby>で<ruby>測<rt>はか</rt></ruby>ったかも<ruby>紙<rt>かみ</rt></ruby>に<ruby>残<rt>のこ</rt></ruby>してね。</span></div><div class="ex-vi">Đổi dụng cụ đo thì em ghi cả dụng cụ dùng để đo vào tờ giấy nhé.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l19-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Cạnh khối B12. Chị Nguyễn đo cạnh dài của một chi tiết bằng thước cuộn. Tổ trưởng bảo chị ghi đúng số đọc được vào phiếu ghi.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l19-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span>グエンさん、この<ruby>記録用紙<rt>きろくようし</rt></ruby>に<ruby>測定<rt>そくてい</rt></ruby>の<ruby>結果<rt>けっか</rt></ruby>を<ruby>書<rt>か</rt></ruby>いて。<ruby>実測値<rt>じっそくち</rt></ruby>は、そのまま<ruby>残<rt>のこ</rt></ruby>してね。</span></div><div class="ex-vi">Nguyễn ơi, em ghi kết quả đo vào phiếu ghi này. Em giữ nguyên số đo thực tế nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l19-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>コンベックスで<ruby>測<rt>はか</rt></ruby>ると1505です。<ruby>紙<rt>かみ</rt></ruby>の<ruby>上限<rt>じょうげん</rt></ruby>より<ruby>大<rt>おお</rt></ruby>きいのですが、このまま<ruby>書<rt>か</rt></ruby>きますか。</span></div><div class="ex-vi">Em đo bằng thước cuộn được 1505. Số này lớn hơn giới hạn trên ghi trên tờ giấy. Em vẫn ghi nguyên số này phải không ạ?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l19-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span>そう。<ruby>範囲外<rt>はんいがい</rt></ruby>でも、<ruby>見<rt>み</rt></ruby>た<ruby>数<rt>かず</rt></ruby>を<ruby>書<rt>か</rt></ruby>いて。<ruby>単位<rt>たんい</rt></ruby>も<ruby>忘<rt>わす</rt></ruby>れずにね。</span></div><div class="ex-vi">Đúng rồi. Dù ngoài giới hạn, em vẫn ghi số đã đọc. Nhớ ghi cả đơn vị nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l19-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>測定位置<rt>そくていいち</rt></ruby>は、<ruby>長<rt>なが</rt></ruby>い<ruby>辺<rt>へん</rt></ruby>と<ruby>書<rt>か</rt></ruby>きます。<ruby>測<rt>はか</rt></ruby>り<ruby>直<rt>なお</rt></ruby>す<ruby>前<rt>まえ</rt></ruby>に<ruby>道具<rt>どうぐ</rt></ruby>も<ruby>確認<rt>かくにん</rt></ruby>します。</span></div><div class="ex-vi">Dạ. Em ghi «cạnh dài» vào ô vị trí đo. Trước khi đo lại, em cũng kiểm tra dụng cụ.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l19-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span>コンベックスは<ruby>校正<rt>こうせい</rt></ruby>が<ruby>済<rt>す</rt></ruby>んだ<ruby>物<rt>もの</rt></ruby>を<ruby>使<rt>つか</rt></ruby>ってね。ノギスなら、<ruby>口<rt>くち</rt></ruby>を<ruby>閉<rt>と</rt></ruby>じた<ruby>時<rt>とき</rt></ruby>にゼロかも<ruby>確認<rt>かくにん</rt></ruby>して。</span></div><div class="ex-vi">Em dùng thước cuộn đã hiệu chuẩn nhé. Nếu dùng thước kẹp thì em còn phải kiểm tra xem số có về không khi khép má thước hay không.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l19-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>このコンベックスには<ruby>校正<rt>こうせい</rt></ruby>の<ruby>印<rt>しるし</rt></ruby>がありません。<ruby>使<rt>つか</rt></ruby>える<ruby>物<rt>もの</rt></ruby>を<ruby>持<rt>も</rt></ruby>ってきます。</span></div><div class="ex-vi">Thước cuộn này chưa có dấu hiệu chuẩn. Em đi lấy cái dùng được.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l19-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span>お<ruby>願<rt>ねが</rt></ruby>い。<ruby>範囲外<rt>はんいがい</rt></ruby>の<ruby>数<rt>かず</rt></ruby>は<ruby>消<rt>け</rt></ruby>さずに<ruby>報告<rt>ほうこく</rt></ruby>してから、<ruby>再測定<rt>さいそくてい</rt></ruby>してね。</span></div><div class="ex-vi">Em lấy nhé. Số ngoài giới hạn thì giữ nguyên rồi báo cáo, sau đó mới đo lại.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l19-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>わかりました。<ruby>使<rt>つか</rt></ruby>う<ruby>道具<rt>どうぐ</rt></ruby>を<ruby>替<rt>か</rt></ruby>えたことも<ruby>記録<rt>きろく</rt></ruby>します。</span></div><div class="ex-vi">Em hiểu rồi. Em cũng ghi lại việc đổi dụng cụ đo.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Đóng tàu · Bài 19 · N3 VIP</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

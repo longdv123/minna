@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nhận yêu cầu từ phòng</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">部屋からの依頼を受ける</span><h1>Nhận yêu cầu từ phòng</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Ghi và nhắc lại yêu cầu gọi báo thức, đổi khăn, đổi phòng, mượn đồ và lời nhắn trước khi thực hiện.</p>
+<section id="words">
+<h2>Từ vựng <small>· 20 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l11-w01.webp" alt="điện thoại" loading="lazy"><div class="vtext"><div class="vja"><ruby>電話<rt>でんわ</rt></ruby></div><div class="ex-vi mean">điện thoại</div></div><button class="play" data-audio="audio/l11-w01.mp3" aria-label="Nghe 電話"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>部屋<rt>へや</rt></ruby>からの<ruby>電話<rt>でんわ</rt></ruby>は、<ruby>部屋<rt>へや</rt></ruby><ruby>番号<rt>ばんごう</rt></ruby>を<ruby>聞<rt>き</rt></ruby>いてから<ruby>内容<rt>ないよう</rt></ruby>を<ruby>書<rt>か</rt></ruby>いてください。</span></div><div class="ex-vi">Cuộc gọi từ phòng thì hãy hỏi số phòng rồi hãy ghi nội dung.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w02.webp" alt="chuyển máy" loading="lazy"><div class="vtext"><div class="vja"><ruby>取り次ぐ<rt>とりつぐ</rt></ruby></div><div class="ex-vi mean">chuyển máy</div></div><button class="play" data-audio="audio/l11-w02.mp3" aria-label="Nghe 取り次ぐ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>名前<rt>なまえ</rt></ruby>が<ruby>合<rt>あ</rt></ruby>う<ruby>人<rt>ひと</rt></ruby>にだけ、<ruby>電話<rt>でんわ</rt></ruby>を<ruby>取<rt>と</rt></ruby>り<ruby>次<rt>つ</rt></ruby>いでください。</span></div><div class="ex-vi">Chỉ chuyển máy cho người đúng tên.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w03.webp" alt="gọi báo thức" loading="lazy"><div class="vtext"><div class="vja">モーニングコール</div><div class="ex-vi mean">gọi báo thức</div></div><button class="play" data-audio="audio/l11-w03.mp3" aria-label="Nghe モーニングコール"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>六時<rt>ろくじ</rt></ruby>のモーニングコールは、<ruby>部屋<rt>へや</rt></ruby><ruby>番号<rt>ばんごう</rt></ruby>と<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>書<rt>か</rt></ruby>いてください。</span></div><div class="ex-vi">Hãy ghi yêu cầu gọi báo thức lúc sáu giờ cùng với số phòng.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w04.webp" alt="khăn tắm lớn" loading="lazy"><div class="vtext"><div class="vja">バスタオル</div><div class="ex-vi mean">khăn tắm lớn</div></div><button class="play" data-audio="audio/l11-w04.mp3" aria-label="Nghe バスタオル"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>大<rt>おお</rt></ruby>きいタオルを<ruby>頼<rt>たの</rt></ruby>まれたら、バスタオルを<ruby>持<rt>も</rt></ruby>っていってください。</span></div><div class="ex-vi">Khách xin khăn lớn thì hãy mang khăn tắm lớn.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w05.webp" alt="khăn mặt" loading="lazy"><div class="vtext"><div class="vja">フェイスタオル</div><div class="ex-vi mean">khăn mặt</div></div><button class="play" data-audio="audio/l11-w05.mp3" aria-label="Nghe フェイスタオル"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>顔<rt>かお</rt></ruby>を<ruby>拭<rt>ふ</rt></ruby>く<ruby>小<rt>ちい</rt></ruby>さいタオルは、フェイスタオルです。</span></div><div class="ex-vi">Khăn nhỏ để lau mặt là khăn mặt.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w06.webp" alt="đổi" loading="lazy"><div class="vtext"><div class="vja"><ruby>交換<rt>こうかん</rt></ruby></div><div class="ex-vi mean">đổi</div></div><button class="play" data-audio="audio/l11-w06.mp3" aria-label="Nghe 交換"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>汚<rt>よご</rt></ruby>れたバスタオルは、<ruby>新<rt>あたら</rt></ruby>しいものと<ruby>交換<rt>こうかん</rt></ruby>してください。</span></div><div class="ex-vi">Hãy đổi khăn tắm lớn bị bẩn lấy khăn mới.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w07.webp" alt="đổi phòng" loading="lazy"><div class="vtext"><div class="vja"><ruby>部屋変更<rt>へやへんこう</rt></ruby></div><div class="ex-vi mean">đổi phòng</div></div><button class="play" data-audio="audio/l11-w07.mp3" aria-label="Nghe 部屋変更"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Chưa đổi phòng khi chưa biết còn phòng trống hay không.</div><div class="vex"><button class="play sm" data-audio="audio/l11-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>部屋変更<rt>へやへんこう</rt></ruby>は、<ruby>空<rt>あ</rt></ruby>きを<ruby>聞<rt>き</rt></ruby>いてからご<ruby>案内<rt>あんない</rt></ruby>ください。</span></div><div class="ex-vi">Về việc đổi phòng, hãy hỏi xem còn phòng trống không rồi thông báo cho khách.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w08.webp" alt="tiếng ồn" loading="lazy"><div class="vtext"><div class="vja"><ruby>騒音<rt>そうおん</rt></ruby></div><div class="ex-vi mean">tiếng ồn</div></div><button class="play" data-audio="audio/l11-w08.mp3" aria-label="Nghe 騒音"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>騒音<rt>そうおん</rt></ruby>の<ruby>話<rt>はなし</rt></ruby>は、いつ<ruby>頃<rt>ごろ</rt></ruby>かと<ruby>部屋<rt>へや</rt></ruby><ruby>番号<rt>ばんごう</rt></ruby>を<ruby>書<rt>か</rt></ruby>いてください。</span></div><div class="ex-vi">Khi khách phản ánh tiếng ồn, hãy ghi tiếng ồn xuất hiện vào khoảng lúc nào và số phòng.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w09.webp" alt="phòng bên cạnh" loading="lazy"><div class="vtext"><div class="vja"><ruby>隣室<rt>りんしつ</rt></ruby></div><div class="ex-vi mean">phòng bên cạnh</div></div><button class="play" data-audio="audio/l11-w09.mp3" aria-label="Nghe 隣室"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>隣室<rt>りんしつ</rt></ruby>から<ruby>音<rt>おと</rt></ruby>がするというお<ruby>話<rt>はなし</rt></ruby>は、お<ruby>客様<rt>きゃくさま</rt></ruby>の<ruby>言葉<rt>ことば</rt></ruby>どおりに<ruby>書<rt>か</rt></ruby>いてください。</span></div><div class="ex-vi">Hãy ghi đúng lời khách nói về tiếng động từ phòng bên cạnh.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w10.webp" alt="cấm hút thuốc" loading="lazy"><div class="vtext"><div class="vja"><ruby>禁煙<rt>きんえん</rt></ruby></div><div class="ex-vi mean">cấm hút thuốc</div></div><button class="play" data-audio="audio/l11-w10.mp3" aria-label="Nghe 禁煙"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>禁煙<rt>きんえん</rt></ruby>の<ruby>部屋<rt>へや</rt></ruby>には、<ruby>灰皿<rt>はいざら</rt></ruby>を<ruby>置<rt>お</rt></ruby>かないでください。</span></div><div class="ex-vi">Đừng đặt gạt tàn trong phòng cấm hút thuốc.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w11.webp" alt="hút thuốc" loading="lazy"><div class="vtext"><div class="vja"><ruby>喫煙<rt>きつえん</rt></ruby></div><div class="ex-vi mean">hút thuốc</div></div><button class="play" data-audio="audio/l11-w11.mp3" aria-label="Nghe 喫煙"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>喫煙<rt>きつえん</rt></ruby>を<ruby>希望<rt>きぼう</rt></ruby>されたら、<ruby>吸<rt>す</rt></ruby>える<ruby>部屋<rt>へや</rt></ruby>があるか<ruby>先<rt>さき</rt></ruby>に<ruby>聞<rt>き</rt></ruby>いてください。</span></div><div class="ex-vi">Khách muốn hút thuốc thì hãy hỏi trước xem còn phòng được phép hút thuốc không.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w12.webp" alt="cho mượn" loading="lazy"><div class="vtext"><div class="vja"><ruby>貸出<rt>かしだし</rt></ruby></div><div class="ex-vi mean">cho mượn</div></div><button class="play" data-audio="audio/l11-w12.mp3" aria-label="Nghe 貸出"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>アイロンの<ruby>貸出<rt>かしだし</rt></ruby>は、<ruby>部屋<rt>へや</rt></ruby><ruby>番号<rt>ばんごう</rt></ruby>を<ruby>書<rt>か</rt></ruby>いてから<ruby>持<rt>も</rt></ruby>っていってください。</span></div><div class="ex-vi">Cho mượn bàn là thì hãy ghi số phòng rồi hãy mang đi.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w13.webp" alt="bàn là" loading="lazy"><div class="vtext"><div class="vja">アイロン</div><div class="ex-vi mean">bàn là</div></div><button class="play" data-audio="audio/l11-w13.mp3" aria-label="Nghe アイロン"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>アイロンは、<ruby>使<rt>つか</rt></ruby>い<ruby>終<rt>お</rt></ruby>わりの<ruby>電話<rt>でんわ</rt></ruby>をもらってから<ruby>取<rt>と</rt></ruby>りに<ruby>行<rt>い</rt></ruby>ってください。</span></div><div class="ex-vi">Hãy đợi khách gọi báo dùng xong rồi hãy đi lấy bàn là.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w14.webp" alt="chăn" loading="lazy"><div class="vtext"><div class="vja"><ruby>毛布<rt>もうふ</rt></ruby></div><div class="ex-vi mean">chăn</div></div><button class="play" data-audio="audio/l11-w14.mp3" aria-label="Nghe 毛布"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>毛布<rt>もうふ</rt></ruby>が<ruby>欲<rt>ほ</rt></ruby>しいと<ruby>言<rt>い</rt></ruby>われたら、<ruby>枚数<rt>まいすう</rt></ruby>を<ruby>聞<rt>き</rt></ruby>き<ruby>直<rt>なお</rt></ruby>してください。</span></div><div class="ex-vi">Khách xin chăn thì hãy hỏi lại số tấm.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w15.webp" alt="lời nhắn" loading="lazy"><div class="vtext"><div class="vja"><ruby>伝言<rt>でんごん</rt></ruby></div><div class="ex-vi mean">lời nhắn</div></div><button class="play" data-audio="audio/l11-w15.mp3" aria-label="Nghe 伝言"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Không nói nội dung cho người ở phòng khác.</div><div class="vex"><button class="play sm" data-audio="audio/l11-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>不在<rt>ふざい</rt></ruby>の<ruby>伝言<rt>でんごん</rt></ruby>は、そのお<ruby>客様<rt>きゃくさま</rt></ruby>にだけ<ruby>伝<rt>つた</rt></ruby>えてください。</span></div><div class="ex-vi">Chỉ chuyển lời nhắn để lại khi khách đi vắng cho chính khách đó.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w16.webp" alt="đi vắng" loading="lazy"><div class="vtext"><div class="vja"><ruby>不在<rt>ふざい</rt></ruby></div><div class="ex-vi mean">đi vắng</div></div><button class="play" data-audio="audio/l11-w16.mp3" aria-label="Nghe 不在"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>お<ruby>客様<rt>きゃくさま</rt></ruby>が<ruby>不在<rt>ふざい</rt></ruby>のときは、<ruby>要件<rt>ようけん</rt></ruby>を<ruby>紙<rt>かみ</rt></ruby>に<ruby>残<rt>のこ</rt></ruby>してください。</span></div><div class="ex-vi">Khi khách đi vắng, hãy ghi nội dung cần trao đổi ra giấy.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w17.webp" alt="gọi lại" loading="lazy"><div class="vtext"><div class="vja"><ruby>折り返し<rt>おりかえし</rt></ruby></div><div class="ex-vi mean">gọi lại</div></div><button class="play" data-audio="audio/l11-w17.mp3" aria-label="Nghe 折り返し"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e17.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>折<rt>お</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>しを<ruby>希望<rt>きぼう</rt></ruby>されたら、<ruby>相手<rt>あいて</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>と<ruby>電話<rt>でんわ</rt></ruby><ruby>番号<rt>ばんごう</rt></ruby>を<ruby>書<rt>か</rt></ruby>いてください。</span></div><div class="ex-vi">Nếu người gọi muốn được gọi lại, hãy ghi tên và số điện thoại của họ.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w18.webp" alt="nội dung cần trao đổi" loading="lazy"><div class="vtext"><div class="vja"><ruby>要件<rt>ようけん</rt></ruby></div><div class="ex-vi mean">nội dung cần trao đổi</div></div><button class="play" data-audio="audio/l11-w18.mp3" aria-label="Nghe 要件"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e18.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>電話<rt>でんわ</rt></ruby>の<ruby>要件<rt>ようけん</rt></ruby>は、<ruby>短<rt>みじか</rt></ruby>く<ruby>一<rt>ひと</rt></ruby>つの<ruby>紙<rt>かみ</rt></ruby>に<ruby>残<rt>のこ</rt></ruby>してください。</span></div><div class="ex-vi">Hãy ghi ngắn gọn nội dung cần trao đổi qua điện thoại trên một tờ giấy.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w19.webp" alt="giường em bé" loading="lazy"><div class="vtext"><div class="vja">ベビーベッド</div><div class="ex-vi mean">giường em bé</div></div><button class="play" data-audio="audio/l11-w19.mp3" aria-label="Nghe ベビーベッド"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e19.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>ベビーベッドは、<ruby>貸<rt>か</rt></ruby>し<ruby>出<rt>だ</rt></ruby>せるか<ruby>確<rt>たし</rt></ruby>かめてからお<ruby>返事<rt>へんじ</rt></ruby>をしてください。</span></div><div class="ex-vi">Với giường em bé, hãy kiểm tra xem có thể cho mượn không rồi trả lời khách.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l11-w20.webp" alt="xe lăn" loading="lazy"><div class="vtext"><div class="vja"><ruby>車いす<rt>くるまいす</rt></ruby></div><div class="ex-vi mean">xe lăn</div></div><button class="play" data-audio="audio/l11-w20.mp3" aria-label="Nghe 車いす"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l11-e20.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>車<rt>くるま</rt></ruby>いすの<ruby>貸出<rt>かしだし</rt></ruby>は、<ruby>使<rt>つか</rt></ruby>う<ruby>人数<rt>にんずう</rt></ruby>を<ruby>聞<rt>き</rt></ruby>いてください。</span></div><div class="ex-vi">Cho mượn xe lăn thì hãy hỏi số người dùng.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l11-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Khách nam gọi từ phòng nhờ chị Nguyễn gọi báo thức, đổi khăn và chuyển lời nhắn khi khách đi vắng.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l11-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">お<ruby>客様<rt>きゃくさま</rt></ruby></span><div class="ex-ja"><span>805<ruby>号室<rt>ごうしつ</rt></ruby>です。<ruby>明日<rt>あした</rt></ruby>の<ruby>朝<rt>あさ</rt></ruby><ruby>六時<rt>ろくじ</rt></ruby>に<ruby>起<rt>お</rt></ruby>こしてください。</span></div><div class="ex-vi">Tôi ở phòng 805. Nhờ gọi tôi dậy lúc sáu giờ sáng mai.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l11-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>かしこまりました。<ruby>明日<rt>あした</rt></ruby>の<ruby>朝<rt>あさ</rt></ruby><ruby>六時<rt>ろくじ</rt></ruby>にモーニングコールをいたします。</span></div><div class="ex-vi">Vâng. Tôi sẽ gọi báo thức lúc sáu giờ sáng mai ạ.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l11-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">お<ruby>客様<rt>きゃくさま</rt></ruby></span><div class="ex-ja"><span><ruby>使<rt>つか</rt></ruby>った<ruby>大<rt>おお</rt></ruby>きいタオルも<ruby>交換<rt>こうかん</rt></ruby>してください。<ruby>二枚<rt>にまい</rt></ruby>あります。</span></div><div class="ex-vi">Nhờ đổi cả khăn lớn tôi đã dùng. Có hai chiếc.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l11-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>バスタオルを<ruby>二枚<rt>にまい</rt></ruby>、お<ruby>持<rt>も</rt></ruby>ちします。<ruby>今<rt>いま</rt></ruby>、お<ruby>部屋<rt>へや</rt></ruby>に<ruby>伺<rt>うかが</rt></ruby>ってもよろしいですか。</span></div><div class="ex-vi">Tôi sẽ mang hai khăn tắm lớn đến. Bây giờ tôi đến phòng được không ạ?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l11-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">お<ruby>客様<rt>きゃくさま</rt></ruby></span><div class="ex-ja"><span><ruby>今<rt>いま</rt></ruby>から<ruby>出<rt>で</rt></ruby>かけるので、<ruby>戻<rt>もど</rt></ruby>ったら<ruby>電話<rt>でんわ</rt></ruby>します。そのあとでお<ruby>願<rt>ねが</rt></ruby>いします。</span></div><div class="ex-vi">Bây giờ tôi sẽ ra ngoài nên khi về tôi sẽ gọi. Nhờ mang đến sau đó.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l11-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span><ruby>承知<rt>しょうち</rt></ruby>しました。ご<ruby>連絡<rt>れんらく</rt></ruby>をいただいてからお<ruby>持<rt>も</rt></ruby>ちします。</span></div><div class="ex-vi">Vâng. Tôi sẽ mang đến sau khi nhận được cuộc gọi của quý khách.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l11-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">お<ruby>客様<rt>きゃくさま</rt></ruby></span><div class="ex-ja"><span><ruby>田中<rt>たなか</rt></ruby>から<ruby>電話<rt>でんわ</rt></ruby>があったら、<ruby>明日<rt>あした</rt></ruby>の<ruby>朝<rt>あさ</rt></ruby>かけ<ruby>直<rt>なお</rt></ruby>すと<ruby>伝<rt>つた</rt></ruby>えてください。</span></div><div class="ex-vi">Nếu ông Tanaka gọi thì nhắn rằng sáng mai tôi sẽ gọi lại.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l11-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span><ruby>田中<rt>たなか</rt></ruby><ruby>様<rt>さま</rt></ruby>ですね。<ruby>明日<rt>あした</rt></ruby>の<ruby>朝<rt>あさ</rt></ruby>、<ruby>折<rt>お</rt></ruby>り<ruby>返<rt>かえ</rt></ruby>しお<ruby>電話<rt>でんわ</rt></ruby>なさるとお<ruby>伝<rt>つた</rt></ruby>えします。</span></div><div class="ex-vi">Ông Tanaka, đúng không ạ? Tôi sẽ nhắn rằng sáng mai quý khách sẽ gọi lại.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Khách sạn · Bài 11 · N4 VIP</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

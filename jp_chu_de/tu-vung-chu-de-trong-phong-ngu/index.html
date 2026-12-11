@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Từ vựng tiếng Nhật chủ đề phòng ngủ</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9;--n5:#16a34a;--n4:#0ea5e9;--n3:#8b5cf6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px calc(8px);padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+select.chip{padding-right:6px}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h3.sec{font-size:14px;margin:16px 2px 8px;color:var(--mut);font-weight:600}
+h3.sec small{font-weight:400}
+ol.words,ul.tiles,ul.pats{list-style:none;margin:0;padding:0}
+.word{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.word-main{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center}
+.word-main .play{grid-row:1/4}
+.word-ja{font-size:26px;font-weight:700;line-height:1.5}
+.word-sub{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:13px}
+.lv{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:0 6px}
+.lv-N5{background:var(--n5)}.lv-N4{background:var(--n4)}.lv-N3{background:var(--n3)}
+.word-mean{font-size:15px;margin-top:2px}
+.tr{display:block;color:var(--mut);font-size:13px}
+.chip [data-vi].translated{font-size:0}.chip [data-vi].translated .tr{font-size:13px;color:inherit}
+h2 small .tr,h3.sec small .tr{display:inline;font-size:inherit}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+.ex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.ex-ja{font-size:17px;line-height:1.9}
+.ex-ja b{color:var(--pri)}
+.ex-vi{font-size:14px;color:#374151}
+ul.pats .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}
+ul.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tile{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit}
+.tile:active,.tile.on{background:var(--pri2);border-color:var(--pri)}
+.tile-ja{font-size:18px;font-weight:700}.tile-vi{font-size:12px;color:var(--mut);text-align:center;line-height:1.3}
+.tree{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tree figcaption{font-weight:600;font-size:14px;margin-bottom:8px}
+.trow{margin-bottom:10px}.tlabel{font-size:12px;color:var(--mut);margin-bottom:4px}
+.tnodes{display:flex;flex-wrap:wrap;gap:8px}
+.node{flex:1 1 84px;min-width:84px;text-align:center;background:var(--bg);border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center}
+.node-ja{font-size:18px;font-weight:700}.node-pol{font-size:12px;color:var(--pri)}.node-vi{font-size:12px;color:var(--mut)}
+/* furigana / meaning toggles */
+body.nofuri rt{display:none}
+body.nomean .tr,body.nomean .word-mean,body.nomean .ex-vi{visibility:hidden}
+body.nomean .word-mean:active,body.nomean .ex-vi:active{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">寝室</span><h1><span data-vi="Từ vựng tiếng Nhật chủ đề phòng ngủ">Từ vựng tiếng Nhật chủ đề phòng ngủ</span></h1></div>
+  <div class="ctrl">
+    <select id="lang" class="chip" aria-label="Language"></select>
+    <button id="t-furi" class="chip" aria-pressed="true"><span data-vi="Hiện furigana">Hiện furigana</span></button>
+    <button id="t-mean" class="chip" aria-pressed="true"><span data-vi="Hiện nghĩa">Hiện nghĩa</span></button>
+  </div>
+</header>
+<main>
+<h2><span data-vi="Danh sách từ vựng">Danh sách từ vựng</span> <small style="color:var(--mut);font-weight:400">· 27 <span data-vi="từ">từ</span></small></h2>
+<h3 class="sec"><span data-vi="Đồ dùng trong phòng ngủ">Đồ dùng trong phòng ngủ</span> <small>21 <span data-vi="từ">từ</span></small></h3><ol class="words">
+<li class="word" id="w-664cd6f4">
+  <div class="word-main">
+    <button class="play" data-audio="w-664cd6f4" aria-label="Play 寝室"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>寝室<rt>しんしつ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">shinshitsu</span></div>
+    <div class="word-mean"><span data-vi="phòng ngủ">phòng ngủ</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-af4e285d7e9a" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>寝室<rt>しんしつ</rt></ruby></b>は<ruby>静<rt>しず</rt></ruby>かなほうがいいです。</div><div class="ex-vi"><span data-vi="Phòng ngủ thì nên yên tĩnh.">Phòng ngủ thì nên yên tĩnh.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-6bbe0374">
+  <div class="word-main">
+    <button class="play" data-audio="w-6bbe0374" aria-label="Play ベッド"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>ベッド<rt>ベッド</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">beddo</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="giường">giường</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-9a0a845a6b51" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>疲<rt>つか</rt></ruby>れたので、<ruby>早<rt>はや</rt></ruby>く<b>ベッド</b>に<ruby>入<rt>はい</rt></ruby>ります。</div><div class="ex-vi"><span data-vi="Mệt quá nên tôi sẽ lên giường sớm.">Mệt quá nên tôi sẽ lên giường sớm.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-5cf0432c">
+  <div class="word-main">
+    <button class="play" data-audio="w-5cf0432c" aria-label="Play 二段ベッド"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>二段ベッド<rt>にだんベッド</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">nidanbeddo</span></div>
+    <div class="word-mean"><span data-vi="giường tầng">giường tầng</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-61eb74d2c5fd" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>寮<rt>りょう</rt></ruby>の<ruby>部屋<rt>へや</rt></ruby>には<b><ruby>二段<rt>にだん</rt></ruby>ベッド</b>があります。</div><div class="ex-vi"><span data-vi="Phòng ký túc xá có giường tầng.">Phòng ký túc xá có giường tầng.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-9a3a4f32">
+  <div class="word-main">
+    <button class="play" data-audio="w-9a3a4f32" aria-label="Play 布団"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>布団<rt>ふとん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">futon</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="chăn đệm futon (trải dưới sàn)">chăn đệm futon (trải dưới sàn)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-200f973d5f8b" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>布団<rt>ふとん</rt></ruby></b>で<ruby>寝<rt>ね</rt></ruby>たことがありますか。</div><div class="ex-vi"><span data-vi="Bạn đã từng ngủ trên đệm futon chưa?">Bạn đã từng ngủ trên đệm futon chưa?</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-430549b8">
+  <div class="word-main">
+    <button class="play" data-audio="w-430549b8" aria-label="Play 毛布"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>毛布<rt>もうふ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">moufu</span></div>
+    <div class="word-mean"><span data-vi="chăn, mền">chăn, mền</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-3f7557bee157" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>暑<rt>あつ</rt></ruby>くなったので、<b><ruby>毛布<rt>もうふ</rt></ruby></b>をしまいました。</div><div class="ex-vi"><span data-vi="Trời đã nóng lên nên tôi cất chăn đi.">Trời đã nóng lên nên tôi cất chăn đi.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-c1b4066f">
+  <div class="word-main">
+    <button class="play" data-audio="w-c1b4066f" aria-label="Play 枕"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>枕<rt>まくら</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">makura</span></div>
+    <div class="word-mean"><span data-vi="gối">gối</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-88b9def0d490" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">この<b><ruby>枕<rt>まくら</rt></ruby></b>は<ruby>高<rt>たか</rt></ruby>すぎて、よく<ruby>眠<rt>ねむ</rt></ruby>れません。</div><div class="ex-vi"><span data-vi="Cái gối này cao quá nên tôi không ngủ ngon được.">Cái gối này cao quá nên tôi không ngủ ngon được.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-6f09d976">
+  <div class="word-main">
+    <button class="play" data-audio="w-6f09d976" aria-label="Play シーツ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>シーツ<rt>シーツ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">shiitsu</span></div>
+    <div class="word-mean"><span data-vi="ga trải giường">ga trải giường</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-3856bea3a312" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>週<rt>しゅう</rt></ruby>に<ruby>一回<rt>いっかい</rt></ruby><b>シーツ</b>を<ruby>洗<rt>あら</rt></ruby>います。</div><div class="ex-vi"><span data-vi="Mỗi tuần tôi giặt ga trải giường một lần.">Mỗi tuần tôi giặt ga trải giường một lần.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-297cebaa">
+  <div class="word-main">
+    <button class="play" data-audio="w-297cebaa" aria-label="Play クッション"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>クッション<rt>クッション</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kusshon</span><span class="lv lv-N3">N3</span></div>
+    <div class="word-mean"><span data-vi="gối tựa, gối đệm">gối tựa, gối đệm</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-5e6bedbc2e5e" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">ソファの<ruby>上<rt>うえ</rt></ruby>に<b>クッション</b>が<ruby>三<rt>みっ</rt></ruby>つあります。</div><div class="ex-vi"><span data-vi="Trên ghế sofa có ba cái gối tựa.">Trên ghế sofa có ba cái gối tựa.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-1ad3891f">
+  <div class="word-main">
+    <button class="play" data-audio="w-1ad3891f" aria-label="Play ソファ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>ソファ<rt>ソファ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">sofa</span></div>
+    <div class="word-mean"><span data-vi="ghế sofa">ghế sofa</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-f16758546b0b" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>寝室<rt>しんしつ</rt></ruby>に<ruby>小<rt>ちい</rt></ruby>さい<b>ソファ</b>を<ruby>置<rt>お</rt></ruby>きたいです。</div><div class="ex-vi"><span data-vi="Tôi muốn đặt một chiếc sofa nhỏ trong phòng ngủ.">Tôi muốn đặt một chiếc sofa nhỏ trong phòng ngủ.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-8a5b7b38">
+  <div class="word-main">
+    <button class="play" data-audio="w-8a5b7b38" aria-label="Play たんす"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>たんす<rt>たんす</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">tansu</span></div>
+    <div class="word-mean"><span data-vi="tủ quần áo, tủ ngăn kéo">tủ quần áo, tủ ngăn kéo</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-2d67b9a35774" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b>たんす</b>の<ruby>上<rt>うえ</rt></ruby>に<ruby>家族<rt>かぞく</rt></ruby>の<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>飾<rt>かざ</rt></ruby>りました。</div><div class="ex-vi"><span data-vi="Tôi đã bày ảnh gia đình trên nóc tủ.">Tôi đã bày ảnh gia đình trên nóc tủ.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-9197ac01">
+  <div class="word-main">
+    <button class="play" data-audio="w-9197ac01" aria-label="Play クローゼット"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>クローゼット<rt>クローゼット</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kuroozetto</span></div>
+    <div class="word-mean"><span data-vi="tủ âm tường">tủ âm tường</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-09d553ebe938" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>使<rt>つか</rt></ruby>わない<ruby>物<rt>もの</rt></ruby>は<b>クローゼット</b>に<ruby>入<rt>い</rt></ruby>れておきます。</div><div class="ex-vi"><span data-vi="Đồ không dùng đến thì tôi cất vào tủ âm tường.">Đồ không dùng đến thì tôi cất vào tủ âm tường.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-f932ae3c">
+  <div class="word-main">
+    <button class="play" data-audio="w-f932ae3c" aria-label="Play 引き出し"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>引き出し<rt>ひきだし</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">hikidashi</span><span class="lv lv-N4">N4</span></div>
+    <div class="word-mean"><span data-vi="ngăn kéo">ngăn kéo</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-2d18c909886a" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">パスポートは<ruby>机<rt>つくえ</rt></ruby>の<b><ruby>引<rt>ひ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>し</b>に<ruby>入<rt>い</rt></ruby>れてあります。</div><div class="ex-vi"><span data-vi="Hộ chiếu tôi để trong ngăn kéo bàn.">Hộ chiếu tôi để trong ngăn kéo bàn.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-b912c725">
+  <div class="word-main">
+    <button class="play" data-audio="w-b912c725" aria-label="Play カーテン"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>カーテン<rt>カーテン</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kaaten</span><span class="lv lv-N4">N4</span></div>
+    <div class="word-mean"><span data-vi="rèm cửa">rèm cửa</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-1bfa02c145b0" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>部屋<rt>へや</rt></ruby>が<ruby>暗<rt>くら</rt></ruby>いので、<b>カーテン</b>を<ruby>開<rt>あ</rt></ruby>けてください。</div><div class="ex-vi"><span data-vi="Phòng tối quá, hãy mở rèm cửa ra.">Phòng tối quá, hãy mở rèm cửa ra.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-037a3171">
+  <div class="word-main">
+    <button class="play" data-audio="w-037a3171" aria-label="Play 鏡"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>鏡<rt>かがみ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kagami</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="gương">gương</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-dc3dc1fd5646" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>鏡<rt>かがみ</rt></ruby></b>の<ruby>前<rt>まえ</rt></ruby>で<ruby>服<rt>ふく</rt></ruby>を<ruby>着<rt>き</rt></ruby>てみました。</div><div class="ex-vi"><span data-vi="Tôi đã mặc thử quần áo trước gương.">Tôi đã mặc thử quần áo trước gương.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-d69ee640">
+  <div class="word-main">
+    <button class="play" data-audio="w-d69ee640" aria-label="Play ドレッサー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>ドレッサー<rt>ドレッサー</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">doressaa</span></div>
+    <div class="word-mean"><span data-vi="bàn trang điểm">bàn trang điểm</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-eba3230b61b9" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>姉<rt>あね</rt></ruby>は<ruby>毎朝<rt>まいあさ</rt></ruby><b>ドレッサー</b>の<ruby>前<rt>まえ</rt></ruby>で<ruby>化粧<rt>けしょう</rt></ruby>をします。</div><div class="ex-vi"><span data-vi="Sáng nào chị tôi cũng ngồi trang điểm trước bàn phấn.">Sáng nào chị tôi cũng ngồi trang điểm trước bàn phấn.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-3eb4bb7a">
+  <div class="word-main">
+    <button class="play" data-audio="w-3eb4bb7a" aria-label="Play 目覚まし時計"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>目覚まし時計<rt>めざまし どけい</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">mezamashi dokei</span></div>
+    <div class="word-mean"><span data-vi="đồng hồ báo thức">đồng hồ báo thức</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-1dddb8f236cd" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>目覚<rt>めざ</rt></ruby>まし<ruby>時計<rt>どけい</rt></ruby></b>を<ruby>七時<rt>しちじ</rt></ruby>にセットしました。</div><div class="ex-vi"><span data-vi="Tôi đã đặt đồng hồ báo thức lúc bảy giờ.">Tôi đã đặt đồng hồ báo thức lúc bảy giờ.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-1fd3dd2f">
+  <div class="word-main">
+    <button class="play" data-audio="w-1fd3dd2f" aria-label="Play カレンダー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>カレンダー<rt>カレンダー</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">karendaa</span><span class="lv lv-N4">N4</span></div>
+    <div class="word-mean"><span data-vi="lịch">lịch</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-7d3ebec9f51c" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">テストの<ruby>日<rt>ひ</rt></ruby>を<b>カレンダー</b>に<ruby>書<rt>か</rt></ruby>いておきます。</div><div class="ex-vi"><span data-vi="Tôi ghi sẵn ngày kiểm tra vào lịch.">Tôi ghi sẵn ngày kiểm tra vào lịch.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-720b831a">
+  <div class="word-main">
+    <button class="play" data-audio="w-720b831a" aria-label="Play 花瓶"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>花瓶<rt>かびん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kabin</span><span class="lv lv-N4">N4</span></div>
+    <div class="word-mean"><span data-vi="bình hoa">bình hoa</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-b92a0f679cee" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>母<rt>はは</rt></ruby>にもらった<b><ruby>花瓶<rt>かびん</rt></ruby></b>を<ruby>窓<rt>まど</rt></ruby>のそばに<ruby>置<rt>お</rt></ruby>きました。</div><div class="ex-vi"><span data-vi="Tôi đặt chiếc bình hoa mẹ tặng bên cạnh cửa sổ.">Tôi đặt chiếc bình hoa mẹ tặng bên cạnh cửa sổ.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-fb4d2911">
+  <div class="word-main">
+    <button class="play" data-audio="w-fb4d2911" aria-label="Play 灰皿"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>灰皿<rt>はいざら</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">haizara</span></div>
+    <div class="word-mean"><span data-vi="gạt tàn thuốc">gạt tàn thuốc</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-1b9bf4e2f2a6" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">この<ruby>部屋<rt>へや</rt></ruby>は<ruby>禁煙<rt>きんえん</rt></ruby>なので、<b><ruby>灰皿<rt>はいざら</rt></ruby></b>がありません。</div><div class="ex-vi"><span data-vi="Phòng này cấm hút thuốc nên không có gạt tàn.">Phòng này cấm hút thuốc nên không có gạt tàn.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-a907d249">
+  <div class="word-main">
+    <button class="play" data-audio="w-a907d249" aria-label="Play 収納箱"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>収納箱<rt>しゅうのうばこ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">shuunoubako</span></div>
+    <div class="word-mean"><span data-vi="thùng, hộp đựng đồ">thùng, hộp đựng đồ</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-d0bef769d18c" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">おもちゃを<b><ruby>収納箱<rt>しゅうのうばこ</rt></ruby></b>に<ruby>片付<rt>かたづ</rt></ruby>けましょう。</div><div class="ex-vi"><span data-vi="Nào, cùng cất đồ chơi vào thùng đựng đồ nhé.">Nào, cùng cất đồ chơi vào thùng đựng đồ nhé.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-c02b6b25">
+  <div class="word-main">
+    <button class="play" data-audio="w-c02b6b25" aria-label="Play スイッチ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>スイッチ<rt>スイッチ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">suitchi</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="công tắc">công tắc</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-ab2f7869733d" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>電気<rt>でんき</rt></ruby>の<b>スイッチ</b>はドアの<ruby>横<rt>よこ</rt></ruby>にあります。</div><div class="ex-vi"><span data-vi="Công tắc đèn ở cạnh cửa ra vào.">Công tắc đèn ở cạnh cửa ra vào.</span></div></div>
+  </div>
+</li>
+</ol>
+<h3 class="sec"><span data-vi="Góc làm việc">Góc làm việc</span> <small>6 <span data-vi="từ">từ</span></small></h3><ol class="words">
+<li class="word" id="w-69a4f2ef">
+  <div class="word-main">
+    <button class="play" data-audio="w-69a4f2ef" aria-label="Play 机"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>机<rt>つくえ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">tsukue</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="bàn">bàn</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-dabb8de07cdd" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>新<rt>あたら</rt></ruby>しい<b><ruby>机<rt>つくえ</rt></ruby></b>はとても<ruby>使<rt>つか</rt></ruby>いやすいです。</div><div class="ex-vi"><span data-vi="Cái bàn mới rất dễ dùng.">Cái bàn mới rất dễ dùng.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-c6fa5ded">
+  <div class="word-main">
+    <button class="play" data-audio="w-c6fa5ded" aria-label="Play パソコン"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>パソコン<rt>パソコン</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">pasokon</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="máy tính cá nhân">máy tính cá nhân</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-aa5c9da62224" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>寝<rt>ね</rt></ruby>る<ruby>前<rt>まえ</rt></ruby>に<b>パソコン</b>を<ruby>使<rt>つか</rt></ruby>わないようにしています。</div><div class="ex-vi"><span data-vi="Tôi cố gắng không dùng máy tính trước khi ngủ.">Tôi cố gắng không dùng máy tính trước khi ngủ.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-d93acf3c">
+  <div class="word-main">
+    <button class="play" data-audio="w-d93acf3c" aria-label="Play コンピューター"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>コンピューター<rt>コンピューター</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">konpyuutaa</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="máy vi tính">máy vi tính</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-f37b814b6646" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>弟<rt>おとうと</rt></ruby>は<ruby>部屋<rt>へや</rt></ruby>で<b>コンピューター</b>のゲームをしています。</div><div class="ex-vi"><span data-vi="Em trai tôi đang chơi game máy tính trong phòng.">Em trai tôi đang chơi game máy tính trong phòng.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-17dfadf4">
+  <div class="word-main">
+    <button class="play" data-audio="w-17dfadf4" aria-label="Play 電気スタンド"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>電気スタンド<rt>でんきスタンド</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">denkisutando</span></div>
+    <div class="word-mean"><span data-vi="đèn bàn">đèn bàn</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-afa22380da7b" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>暗<rt>くら</rt></ruby>いので、<b><ruby>電気<rt>でんき</rt></ruby>スタンド</b>をつけてもいいですか。</div><div class="ex-vi"><span data-vi="Tối quá, tôi bật đèn bàn được không?">Tối quá, tôi bật đèn bàn được không?</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-d9c008ba">
+  <div class="word-main">
+    <button class="play" data-audio="w-d9c008ba" aria-label="Play 本"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>本<rt>ほん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">hon</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="sách">sách</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-c106f5b4d4e0" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>毎晩<rt>まいばん</rt></ruby>、ベッドで<b><ruby>本<rt>ほん</rt></ruby></b>を<ruby>読<rt>よ</rt></ruby>みます。</div><div class="ex-vi"><span data-vi="Tối nào tôi cũng đọc sách trên giường.">Tối nào tôi cũng đọc sách trên giường.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-b395157d">
+  <div class="word-main">
+    <button class="play" data-audio="w-b395157d" aria-label="Play 本棚"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>本棚<rt>ほんだな</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">hondana</span><span class="lv lv-N4">N4</span></div>
+    <div class="word-mean"><span data-vi="giá sách">giá sách</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-46f2eb0e44a7" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>新<rt>あたら</rt></ruby>しい<b><ruby>本棚<rt>ほんだな</rt></ruby></b>を<ruby>部屋<rt>へや</rt></ruby>に<ruby>置<rt>お</rt></ruby>きました。</div><div class="ex-vi"><span data-vi="Tôi đã đặt một cái giá sách mới trong phòng.">Tôi đã đặt một cái giá sách mới trong phòng.</span></div></div>
+  </div>
+</li>
+</ol>
+<h2><span data-vi="Bảng tranh từ vựng">Bảng tranh từ vựng</span></h2>
+<p style="margin:0 2px 8px;color:var(--mut);font-size:13px"><span data-vi="Chạm vào tranh để nghe phát âm">Chạm vào tranh để nghe phát âm</span></p>
+<figure class="tree"><figcaption><span data-vi=""></span></figcaption></figure>
+<ul class="tiles"><li><button class="tile" data-audio="w-664cd6f4"><img src="images/e-1f634.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>寝室<rt>しんしつ</rt></ruby></span><span class="tile-vi"><span data-vi="phòng ngủ">phòng ngủ</span></span></button></li><li><button class="tile" data-audio="w-6bbe0374"><img src="images/e-1f6cf.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>ベッド<rt>ベッド</rt></ruby></span><span class="tile-vi"><span data-vi="giường">giường</span></span></button></li><li><button class="tile" data-audio="w-5cf0432c"><img src="images/g-draw-bunkbed.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>二段ベッド<rt>にだんベッド</rt></ruby></span><span class="tile-vi"><span data-vi="giường tầng">giường tầng</span></span></button></li><li><button class="tile" data-audio="w-9a3a4f32"><img src="images/g-draw-futon.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>布団<rt>ふとん</rt></ruby></span><span class="tile-vi"><span data-vi="chăn đệm futon (trải dưới sàn)">chăn đệm futon (trải dưới sàn)</span></span></button></li><li><button class="tile" data-audio="w-c1b4066f"><img src="images/g-draw-pillow.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>枕<rt>まくら</rt></ruby></span><span class="tile-vi"><span data-vi="gối">gối</span></span></button></li><li><button class="tile" data-audio="w-1ad3891f"><img src="images/e-1f6cb.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>ソファ<rt>ソファ</rt></ruby></span><span class="tile-vi"><span data-vi="ghế sofa">ghế sofa</span></span></button></li><li><button class="tile" data-audio="w-8a5b7b38"><img src="images/g-draw-dresser.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>たんす<rt>たんす</rt></ruby></span><span class="tile-vi"><span data-vi="tủ quần áo, tủ ngăn kéo">tủ quần áo, tủ ngăn kéo</span></span></button></li><li><button class="tile" data-audio="w-b912c725"><img src="images/g-draw-curtain.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>カーテン<rt>カーテン</rt></ruby></span><span class="tile-vi"><span data-vi="rèm cửa">rèm cửa</span></span></button></li><li><button class="tile" data-audio="w-037a3171"><img src="images/e-1fa9e.webp" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>鏡<rt>かがみ</rt></ruby></span><span class="tile-vi"><span data-vi="gương">gương</span></span></button></li><li><button class="tile" data-audio="w-3eb4bb7a"><img src="images/e-23f0.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>目覚まし時計<rt>めざまし どけい</rt></ruby></span><span class="tile-vi"><span data-vi="đồng hồ báo thức">đồng hồ báo thức</span></span></button></li><li><button class="tile" data-audio="w-1fd3dd2f"><img src="images/e-1f4c5.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>カレンダー<rt>カレンダー</rt></ruby></span><span class="tile-vi"><span data-vi="lịch">lịch</span></span></button></li><li><button class="tile" data-audio="w-720b831a"><img src="images/e-1f490.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>花瓶<rt>かびん</rt></ruby></span><span class="tile-vi"><span data-vi="bình hoa">bình hoa</span></span></button></li><li><button class="tile" data-audio="w-fb4d2911"><img src="images/e-1f6ac.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>灰皿<rt>はいざら</rt></ruby></span><span class="tile-vi"><span data-vi="gạt tàn thuốc">gạt tàn thuốc</span></span></button></li><li><button class="tile" data-audio="w-a907d249"><img src="images/e-1f4e6.webp" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>収納箱<rt>しゅうのうばこ</rt></ruby></span><span class="tile-vi"><span data-vi="thùng, hộp đựng đồ">thùng, hộp đựng đồ</span></span></button></li><li><button class="tile" data-audio="w-c02b6b25"><img src="images/g-draw-switch.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>スイッチ<rt>スイッチ</rt></ruby></span><span class="tile-vi"><span data-vi="công tắc">công tắc</span></span></button></li><li><button class="tile" data-audio="w-69a4f2ef"><img src="images/g-draw-desk.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>机<rt>つくえ</rt></ruby></span><span class="tile-vi"><span data-vi="bàn">bàn</span></span></button></li><li><button class="tile" data-audio="w-c6fa5ded"><img src="images/e-1f4bb.webp" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>パソコン<rt>パソコン</rt></ruby></span><span class="tile-vi"><span data-vi="máy tính cá nhân">máy tính cá nhân</span></span></button></li><li><button class="tile" data-audio="w-d93acf3c"><img src="images/e-1f5a5.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>コンピューター<rt>コンピューター</rt></ruby></span><span class="tile-vi"><span data-vi="máy vi tính">máy vi tính</span></span></button></li><li><button class="tile" data-audio="w-17dfadf4"><img src="images/g-draw-desklamp.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>電気スタンド<rt>でんきスタンド</rt></ruby></span><span class="tile-vi"><span data-vi="đèn bàn">đèn bàn</span></span></button></li><li><button class="tile" data-audio="w-d9c008ba"><img src="images/e-1f4d6.webp" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>本<rt>ほん</rt></ruby></span><span class="tile-vi"><span data-vi="sách">sách</span></span></button></li><li><button class="tile" data-audio="w-b395157d"><img src="images/e-1f4da.webp" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>本棚<rt>ほんだな</rt></ruby></span><span class="tile-vi"><span data-vi="giá sách">giá sách</span></span></button></li></ul>
+<h2><span data-vi="Mẫu câu dùng ngay">Mẫu câu dùng ngay</span></h2>
+<ul class="pats"><li class="ex"><button class="play sm" data-audio="s-64500bf74873" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><ruby>毎朝<rt>まいあさ</rt></ruby><ruby>六時<rt>ろくじ</rt></ruby>に<ruby>目覚<rt>めざ</rt></ruby>まし<ruby>時計<rt>どけい</rt></ruby>が<ruby>鳴<rt>な</rt></ruby>ります。</div><div class="ex-vi"><span data-vi="Mỗi sáng đồng hồ báo thức reo lúc 6 giờ.">Mỗi sáng đồng hồ báo thức reo lúc 6 giờ.</span></div></div></li><li class="ex"><button class="play sm" data-audio="s-c52172107c8b" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><ruby>寒<rt>さむ</rt></ruby>いので、<ruby>毛布<rt>もうふ</rt></ruby>をもう<ruby>一枚<rt>いちまい</rt></ruby>ください。</div><div class="ex-vi"><span data-vi="Lạnh quá, cho tôi thêm một cái chăn nữa.">Lạnh quá, cho tôi thêm một cái chăn nữa.</span></div></div></li><li class="ex"><button class="play sm" data-audio="s-859c55c1ee35" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><ruby>読<rt>よ</rt></ruby>んだ<ruby>本<rt>ほん</rt></ruby>は<ruby>本棚<rt>ほんだな</rt></ruby>に<ruby>戻<rt>もど</rt></ruby>してください。</div><div class="ex-vi"><span data-vi="Đọc xong hãy để sách lại lên giá.">Đọc xong hãy để sách lại lên giá.</span></div></div></li></ul>
+</main>
+<footer>家族 · 27</footer>
+<script id="cd-i18n" type="application/json">{"en":[],"id":[],"th":[],"hi":[],"bn":[],"ne":[],"my":[],"enMap":{},"idMap":{},"thMap":{},"hiMap":{},"bnMap":{},"neMap":{},"myMap":{}}</script>
+<script>
+(function(){
+  var LS={lang:'jlpt_ux_lang',furi:'cd_furi',mean:'cd_mean'};
+  var I18N=JSON.parse(document.getElementById('cd-i18n').textContent);
+  var LANGS={vi:'Tiếng Việt',en:'English',id:'Indonesia',th:'ไทย',hi:'हिन्दी',bn:'বাংলা',ne:'नेपाली',my:'မြန်မာ'};
+  function q(s,r){return (r||document).querySelector(s)}
+  function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+  function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var m=(location.search.match(/[?&]lang=([a-z]{2})/i)||[])[1];
+  var lang=(m||get(LS.lang,'en')).toLowerCase(); if(!LANGS[lang]) lang='en';
+  function applyLang(l){
+    lang=l; set(LS.lang,l); document.documentElement.lang=l==='vi'?'vi':l;
+    qa('.tr').forEach(function(n){n.parentNode.classList.remove('translated');n.remove()});
+    if(l!=='vi'){
+      var map=I18N[l+'Map']||{};
+      qa('[data-vi]').forEach(function(n){
+        var s=map[n.getAttribute('data-vi')]; if(!s) return;
+        var e=document.createElement('span'); e.className='tr'; e.textContent=s; n.appendChild(e); n.classList.add('translated');
+      });
+    }
+    var sel=q('#lang'); if(sel) sel.value=l;
+    var h=I18N[l+'Map']&&I18N[l+'Map'][document.title];
+  }
+  // controls
+  var sel=q('#lang');
+  Object.keys(LANGS).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=LANGS[k];sel.appendChild(o)});
+  sel.addEventListener('change',function(){applyLang(sel.value)});
+  function toggle(id,key,cls,inv){
+    var b=q(id),on=get(key,inv?'0':'1')==='1';
+    function paint(){document.body.classList.toggle(cls,inv?on:!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi',LS.furi,'nofuri',false);
+  toggle('#t-mean',LS.mean,'nomean',false);
+  // audio
+  var audio=new Audio(),cur=null; audio.preload='none';
+  function stop(){if(cur){cur.classList.remove('on');cur=null}}
+  audio.addEventListener('ended',stop); audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; audio.pause(); stop(); if(same) return;
+    cur=b; b.classList.add('on'); audio.src='audio/'+b.getAttribute('data-audio')+'.mp3';
+    var p=audio.play(); if(p&&p.catch) p.catch(stop);
+  });
+  // báo cho app Flutter nếu có kênh MinnaHost
+  try{ if(window.MinnaHost&&MinnaHost.postMessage) MinnaHost.postMessage(JSON.stringify({type:'ready',topic:'gia-dinh'})) }catch(e){}
+  applyLang(lang);
+})();
+</script>
+</body></html>

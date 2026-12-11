@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Từ vựng tiếng Nhật về thủ tục hành chính</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9;--n5:#16a34a;--n4:#0ea5e9;--n3:#8b5cf6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px calc(8px);padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+select.chip{padding-right:6px}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h3.sec{font-size:14px;margin:16px 2px 8px;color:var(--mut);font-weight:600}
+h3.sec small{font-weight:400}
+ol.words,ul.tiles,ul.pats{list-style:none;margin:0;padding:0}
+.word{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.word-main{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center}
+.word-main .play{grid-row:1/4}
+.word-ja{font-size:26px;font-weight:700;line-height:1.5}
+.word-sub{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:13px}
+.lv{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:0 6px}
+.lv-N5{background:var(--n5)}.lv-N4{background:var(--n4)}.lv-N3{background:var(--n3)}
+.word-mean{font-size:15px;margin-top:2px}
+.tr{display:block;color:var(--mut);font-size:13px}
+.chip [data-vi].translated{font-size:0}.chip [data-vi].translated .tr{font-size:13px;color:inherit}
+h2 small .tr,h3.sec small .tr{display:inline;font-size:inherit}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+.ex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.ex-ja{font-size:17px;line-height:1.9}
+.ex-ja b{color:var(--pri)}
+.ex-vi{font-size:14px;color:#374151}
+ul.pats .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}
+ul.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tile{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:inherit}
+.tile:active,.tile.on{background:var(--pri2);border-color:var(--pri)}
+.tile-ja{font-size:18px;font-weight:700}.tile-vi{font-size:12px;color:var(--mut);text-align:center;line-height:1.3}
+.tree{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tree figcaption{font-weight:600;font-size:14px;margin-bottom:8px}
+.trow{margin-bottom:10px}.tlabel{font-size:12px;color:var(--mut);margin-bottom:4px}
+.tnodes{display:flex;flex-wrap:wrap;gap:8px}
+.node{flex:1 1 84px;min-width:84px;text-align:center;background:var(--bg);border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center}
+.node-ja{font-size:18px;font-weight:700}.node-pol{font-size:12px;color:var(--pri)}.node-vi{font-size:12px;color:var(--mut)}
+/* furigana / meaning toggles */
+body.nofuri rt{display:none}
+body.nomean .tr,body.nomean .word-mean,body.nomean .ex-vi{visibility:hidden}
+body.nomean .word-mean:active,body.nomean .ex-vi:active{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">役所・手続き</span><h1><span data-vi="Từ vựng tiếng Nhật về thủ tục hành chính">Từ vựng tiếng Nhật về thủ tục hành chính</span></h1></div>
+  <div class="ctrl">
+    <select id="lang" class="chip" aria-label="Language"></select>
+    <button id="t-furi" class="chip" aria-pressed="true"><span data-vi="Hiện furigana">Hiện furigana</span></button>
+    <button id="t-mean" class="chip" aria-pressed="true"><span data-vi="Hiện nghĩa">Hiện nghĩa</span></button>
+  </div>
+</header>
+<main>
+<h2><span data-vi="Danh sách từ vựng">Danh sách từ vựng</span> <small style="color:var(--mut);font-weight:400">· 52 <span data-vi="từ">từ</span></small></h2>
+<h3 class="sec"><span data-vi="Ở tòa thị chính">Ở tòa thị chính</span> <small>6 <span data-vi="từ">từ</span></small></h3><ol class="words">
+<li class="word" id="w-610d77b2">
+  <div class="word-main">
+    <button class="play" data-audio="w-610d77b2" aria-label="Play 市役所"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>市役所<rt>しやくしょ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">shiyakusho</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="tòa thị chính (ủy ban thành phố)">tòa thị chính (ủy ban thành phố)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-b8485769e780" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>市役所<rt>しやくしょ</rt></ruby></b>は<ruby>何時<rt>なんじ</rt></ruby>まで<ruby>開<rt>あ</rt></ruby>いていますか。</div><div class="ex-vi"><span data-vi="Tòa thị chính mở cửa đến mấy giờ?">Tòa thị chính mở cửa đến mấy giờ?</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-74c7d67f">
+  <div class="word-main">
+    <button class="play" data-audio="w-74c7d67f" aria-label="Play 区役所"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>区役所<rt>くやくしょ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kuyakusho</span></div>
+    <div class="word-mean"><span data-vi="văn phòng hành chính quận">văn phòng hành chính quận</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-03669dca3497" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>私<rt>わたし</rt></ruby>のアパートは、<b><ruby>区役所<rt>くやくしょ</rt></ruby></b>から<ruby>歩<rt>ある</rt></ruby>いて<ruby>五分<rt>ごふん</rt></ruby>です。</div><div class="ex-vi"><span data-vi="Căn hộ của tôi cách văn phòng quận năm phút đi bộ.">Căn hộ của tôi cách văn phòng quận năm phút đi bộ.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-c4a5df08">
+  <div class="word-main">
+    <button class="play" data-audio="w-c4a5df08" aria-label="Play 窓口"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>窓口<rt>まどぐち</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">madoguchi</span><span class="lv lv-N3">N3</span></div>
+    <div class="word-mean"><span data-vi="quầy giao dịch">quầy giao dịch</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-df803177fab9" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>三番<rt>さんばん</rt></ruby>の<b><ruby>窓口<rt>まどぐち</rt></ruby></b>へどうぞ。</div><div class="ex-vi"><span data-vi="Mời anh/chị đến quầy số 3.">Mời anh/chị đến quầy số 3.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-737c847e">
+  <div class="word-main">
+    <button class="play" data-audio="w-737c847e" aria-label="Play 手続き"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>手続き<rt>てつづき</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">tetsuzuki</span><span class="lv lv-N3">N3</span></div>
+    <div class="word-mean"><span data-vi="thủ tục">thủ tục</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-158047d502a1" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">この<b><ruby>手続<rt>てつづ</rt></ruby>き</b>には、どのくらい<ruby>時間<rt>じかん</rt></ruby>がかかりますか。</div><div class="ex-vi"><span data-vi="Thủ tục này mất khoảng bao lâu?">Thủ tục này mất khoảng bao lâu?</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-c2ab15b2">
+  <div class="word-main">
+    <button class="play" data-audio="w-c2ab15b2" aria-label="Play 番号札"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>番号札<rt>ばんごう ふだ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">bangou fuda</span></div>
+    <div class="word-mean"><span data-vi="phiếu số thứ tự">phiếu số thứ tự</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-4dd33983b330" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>入口<rt>いりぐち</rt></ruby>で<b><ruby>番号札<rt>ばんごうふだ</rt></ruby></b>を<ruby>取<rt>と</rt></ruby>って、お<ruby>待<rt>ま</rt></ruby>ちください。</div><div class="ex-vi"><span data-vi="Xin hãy lấy phiếu số thứ tự ở lối vào rồi chờ.">Xin hãy lấy phiếu số thứ tự ở lối vào rồi chờ.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-7042278b">
+  <div class="word-main">
+    <button class="play" data-audio="w-7042278b" aria-label="Play 届け出"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>届け出<rt>とどけで</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">todokede</span></div>
+    <div class="word-mean"><span data-vi="việc khai báo (nộp đơn báo)">việc khai báo (nộp đơn báo)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-4e9fc09f3be3" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>結婚<rt>けっこん</rt></ruby>や<ruby>出産<rt>しゅっさん</rt></ruby>のときは、<ruby>役所<rt>やくしょ</rt></ruby>への<b><ruby>届<rt>とど</rt></ruby>け<ruby>出<rt>で</rt></ruby></b>が<ruby>必要<rt>ひつよう</rt></ruby>です。</div><div class="ex-vi"><span data-vi="Khi kết hôn hay sinh con, cần khai báo với cơ quan hành chính.">Khi kết hôn hay sinh con, cần khai báo với cơ quan hành chính.</span></div></div>
+  </div>
+</li>
+</ol>
+<h3 class="sec"><span data-vi="Điền giấy tờ">Điền giấy tờ</span> <small>9 <span data-vi="từ">từ</span></small></h3><ol class="words">
+<li class="word" id="w-432ef692">
+  <div class="word-main">
+    <button class="play" data-audio="w-432ef692" aria-label="Play 申請書"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>申請書<rt>しんせいしょ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">shinseisho</span></div>
+    <div class="word-mean"><span data-vi="đơn xin, tờ khai">đơn xin, tờ khai</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-0730fbbf3166" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>申請書<rt>しんせいしょ</rt></ruby></b>は、あちらの<ruby>机<rt>つくえ</rt></ruby>にあります。</div><div class="ex-vi"><span data-vi="Tờ khai có ở bàn đằng kia.">Tờ khai có ở bàn đằng kia.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-93d9af92">
+  <div class="word-main">
+    <button class="play" data-audio="w-93d9af92" aria-label="Play 記入"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>記入<rt>きにゅう</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kinyuu</span><span class="lv lv-N3">N3</span></div>
+    <div class="word-mean"><span data-vi="điền (vào giấy tờ)">điền (vào giấy tờ)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-448f310dcdc5" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>黒<rt>くろ</rt></ruby>いボールペンで<b><ruby>記入<rt>きにゅう</rt></ruby></b>してください。</div><div class="ex-vi"><span data-vi="Hãy điền bằng bút bi mực đen.">Hãy điền bằng bút bi mực đen.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-703401f5">
+  <div class="word-main">
+    <button class="play" data-audio="w-703401f5" aria-label="Play 記入例"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>記入例<rt>きにゅうれい</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kinyuurei</span></div>
+    <div class="word-mean"><span data-vi="mẫu điền sẵn">mẫu điền sẵn</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-3b42b8ea28a2" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>記入例<rt>きにゅうれい</rt></ruby></b>を<ruby>見<rt>み</rt></ruby>ながら<ruby>書<rt>か</rt></ruby>いてください。</div><div class="ex-vi"><span data-vi="Hãy vừa xem mẫu điền sẵn vừa viết.">Hãy vừa xem mẫu điền sẵn vừa viết.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-57abb5a0">
+  <div class="word-main">
+    <button class="play" data-audio="w-57abb5a0" aria-label="Play 署名"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>署名<rt>しょめい</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">shomei</span><span class="lv lv-N2">N2</span></div>
+    <div class="word-mean"><span data-vi="chữ ký">chữ ký</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-6c78396ba73d" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>最後<rt>さいご</rt></ruby>に、ここに<b><ruby>署名<rt>しょめい</rt></ruby></b>をお<ruby>願<rt>ねが</rt></ruby>いします。</div><div class="ex-vi"><span data-vi="Cuối cùng, xin anh/chị ký tên vào đây.">Cuối cùng, xin anh/chị ký tên vào đây.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-20949512">
+  <div class="word-main">
+    <button class="play" data-audio="w-20949512" aria-label="Play 本人確認書類"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>本人確認書類<rt>ほんにん かくにん しょるい</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">honnin kakunin shorui</span></div>
+    <div class="word-mean"><span data-vi="giấy tờ tùy thân">giấy tờ tùy thân</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-0a01bd9d70a5" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>本人確認書類<rt>ほんにんかくにんしょるい</rt></ruby></b>として、<ruby>在留<rt>ざいりゅう</rt></ruby>カードを<ruby>見<rt>み</rt></ruby>せてください。</div><div class="ex-vi"><span data-vi="Xin cho xem thẻ cư trú làm giấy tờ tùy thân.">Xin cho xem thẻ cư trú làm giấy tờ tùy thân.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-506d11e4">
+  <div class="word-main">
+    <button class="play" data-audio="w-506d11e4" aria-label="Play 証明写真"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>証明写真<rt>しょうめい しゃしん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">shoumei shashin</span></div>
+    <div class="word-mean"><span data-vi="ảnh thẻ">ảnh thẻ</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-710a8b3543f9" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>駅<rt>えき</rt></ruby>の<ruby>機械<rt>きかい</rt></ruby>で<b><ruby>証明写真<rt>しょうめいしゃしん</rt></ruby></b>を<ruby>撮<rt>と</rt></ruby>りました。</div><div class="ex-vi"><span data-vi="Tôi đã chụp ảnh thẻ bằng máy ở nhà ga.">Tôi đã chụp ảnh thẻ bằng máy ở nhà ga.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-7c5e6dcc">
+  <div class="word-main">
+    <button class="play" data-audio="w-7c5e6dcc" aria-label="Play 手数料"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>手数料<rt>てすうりょう</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">tesuuryou</span><span class="lv lv-N2">N2</span></div>
+    <div class="word-mean"><span data-vi="lệ phí">lệ phí</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-57a94ef5b7b1" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>住民票<rt>じゅうみんひょう</rt></ruby>の<b><ruby>手数料<rt>てすうりょう</rt></ruby></b>はいくらですか。</div><div class="ex-vi"><span data-vi="Lệ phí cấp phiếu cư trú là bao nhiêu?">Lệ phí cấp phiếu cư trú là bao nhiêu?</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-f4a81cc1">
+  <div class="word-main">
+    <button class="play" data-audio="w-f4a81cc1" aria-label="Play 提出"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>提出<rt>ていしゅつ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">teishutsu</span><span class="lv lv-N3">N3</span></div>
+    <div class="word-mean"><span data-vi="nộp (giấy tờ)">nộp (giấy tờ)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-1a07027771e2" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>書類<rt>しょるい</rt></ruby>は、<ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>金曜日<rt>きんようび</rt></ruby>までに<b><ruby>提出<rt>ていしゅつ</rt></ruby></b>してください。</div><div class="ex-vi"><span data-vi="Vui lòng nộp giấy tờ chậm nhất vào thứ Sáu tuần sau.">Vui lòng nộp giấy tờ chậm nhất vào thứ Sáu tuần sau.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-c107c11e">
+  <div class="word-main">
+    <button class="play" data-audio="w-c107c11e" aria-label="Play 必要書類"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>必要書類<rt>ひつよう しょるい</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">hitsuyou shorui</span></div>
+    <div class="word-mean"><span data-vi="giấy tờ cần thiết">giấy tờ cần thiết</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-2260077786bd" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>必要書類<rt>ひつようしょるい</rt></ruby></b>は、ホームページで<ruby>確認<rt>かくにん</rt></ruby>できます。</div><div class="ex-vi"><span data-vi="Có thể xem giấy tờ cần thiết trên trang web.">Có thể xem giấy tờ cần thiết trên trang web.</span></div></div>
+  </div>
+</li>
+</ol>
+<h3 class="sec"><span data-vi="Đăng ký cư trú">Đăng ký cư trú</span> <small>10 <span data-vi="từ">từ</span></small></h3><ol class="words">
+<li class="word" id="w-1e502abf">
+  <div class="word-main">
+    <button class="play" data-audio="w-1e502abf" aria-label="Play 住所"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>住所<rt>じゅうしょ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">juusho</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="địa chỉ">địa chỉ</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-2949a2749cce" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>住所<rt>じゅうしょ</rt></ruby></b>が<ruby>変<rt>か</rt></ruby>わったら、<ruby>会社<rt>かいしゃ</rt></ruby>にも<ruby>知<rt>し</rt></ruby>らせてください。</div><div class="ex-vi"><span data-vi="Khi đổi địa chỉ, hãy báo cho cả công ty.">Khi đổi địa chỉ, hãy báo cho cả công ty.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-81ec9986">
+  <div class="word-main">
+    <button class="play" data-audio="w-81ec9986" aria-label="Play 引っ越し"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>引っ越し<rt>ひっこし</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">hikkoshi</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="chuyển nhà">chuyển nhà</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-723ade887c27" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>来月<rt>らいげつ</rt></ruby>、<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>近<rt>ちか</rt></ruby>くに<b><ruby>引<rt>ひ</rt></ruby>っ<ruby>越<rt>こ</rt></ruby>し</b>します。</div><div class="ex-vi"><span data-vi="Tháng sau tôi chuyển nhà đến gần công ty.">Tháng sau tôi chuyển nhà đến gần công ty.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-344fb7c3">
+  <div class="word-main">
+    <button class="play" data-audio="w-344fb7c3" aria-label="Play 転入届"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>転入届<rt>てんにゅう とどけ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">tennyuu todoke</span></div>
+    <div class="word-mean"><span data-vi="đơn báo chuyển đến">đơn báo chuyển đến</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-28dd022651e1" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>引<rt>ひ</rt></ruby>っ<ruby>越<rt>こ</rt></ruby>してから<ruby>十四日<rt>じゅうよっか</rt></ruby><ruby>以内<rt>いない</rt></ruby>に、<b><ruby>転入届<rt>てんにゅうとどけ</rt></ruby></b>を<ruby>出<rt>だ</rt></ruby>します。</div><div class="ex-vi"><span data-vi="Trong vòng 14 ngày sau khi chuyển đến, tôi nộp đơn báo chuyển đến.">Trong vòng 14 ngày sau khi chuyển đến, tôi nộp đơn báo chuyển đến.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-fd4121ac">
+  <div class="word-main">
+    <button class="play" data-audio="w-fd4121ac" aria-label="Play 転出届"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>転出届<rt>てんしゅつ とどけ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">tenshutsu todoke</span></div>
+    <div class="word-mean"><span data-vi="đơn báo chuyển đi">đơn báo chuyển đi</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-67cbb46729b6" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">ほかの<ruby>市<rt>し</rt></ruby>に<ruby>引<rt>ひ</rt></ruby>っ<ruby>越<rt>こ</rt></ruby>す<ruby>前<rt>まえ</rt></ruby>に、<b><ruby>転出届<rt>てんしゅつとどけ</rt></ruby></b>を<ruby>出<rt>だ</rt></ruby>してください。</div><div class="ex-vi"><span data-vi="Trước khi chuyển sang thành phố khác, hãy nộp đơn báo chuyển đi.">Trước khi chuyển sang thành phố khác, hãy nộp đơn báo chuyển đi.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-030368a8">
+  <div class="word-main">
+    <button class="play" data-audio="w-030368a8" aria-label="Play 転居届"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>転居届<rt>てんきょ とどけ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">tenkyo todoke</span></div>
+    <div class="word-mean"><span data-vi="đơn báo đổi chỗ ở">đơn báo đổi chỗ ở</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-397cabd67110" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>同<rt>おな</rt></ruby>じ<ruby>市<rt>し</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>引<rt>ひ</rt></ruby>っ<ruby>越<rt>こ</rt></ruby>すときは、<b><ruby>転居届<rt>てんきょとどけ</rt></ruby></b>です。</div><div class="ex-vi"><span data-vi="Khi chuyển nhà trong cùng thành phố thì nộp đơn báo đổi chỗ ở.">Khi chuyển nhà trong cùng thành phố thì nộp đơn báo đổi chỗ ở.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-5ccf11b6">
+  <div class="word-main">
+    <button class="play" data-audio="w-5ccf11b6" aria-label="Play 住民票"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>住民票<rt>じゅうみんひょう</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">juuminhyou</span></div>
+    <div class="word-mean"><span data-vi="phiếu cư trú (giấy xác nhận nơi ở)">phiếu cư trú (giấy xác nhận nơi ở)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-bf18a6e68e1f" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>会社<rt>かいしゃ</rt></ruby>に<b><ruby>住民票<rt>じゅうみんひょう</rt></ruby></b>を<ruby>出<rt>だ</rt></ruby>すように<ruby>言<rt>い</rt></ruby>われました。</div><div class="ex-vi"><span data-vi="Tôi được công ty bảo nộp phiếu cư trú.">Tôi được công ty bảo nộp phiếu cư trú.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-37154526">
+  <div class="word-main">
+    <button class="play" data-audio="w-37154526" aria-label="Play 世帯主"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>世帯主<rt>せたいぬし</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">setainushi</span></div>
+    <div class="word-mean"><span data-vi="chủ hộ">chủ hộ</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-4a4df680ac1d" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>一人<rt>ひとり</rt></ruby>で<ruby>住<rt>す</rt></ruby>んでいるので、<b><ruby>世帯主<rt>せたいぬし</rt></ruby></b>は<ruby>私<rt>わたし</rt></ruby>です。</div><div class="ex-vi"><span data-vi="Tôi sống một mình nên chủ hộ là tôi.">Tôi sống một mình nên chủ hộ là tôi.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-74941d07">
+  <div class="word-main">
+    <button class="play" data-audio="w-74941d07" aria-label="Play 在留カード"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>在留カード<rt>ざいりゅう カード</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">zairyuu kaado</span></div>
+    <div class="word-mean"><span data-vi="thẻ cư trú (thẻ ngoại kiều)">thẻ cư trú (thẻ ngoại kiều)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-9486bc5ce947" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>在留<rt>ざいりゅう</rt></ruby>カード</b>は、いつも<ruby>持<rt>も</rt></ruby>っていなければなりません。</div><div class="ex-vi"><span data-vi="Lúc nào cũng phải mang theo thẻ cư trú.">Lúc nào cũng phải mang theo thẻ cư trú.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-71d3435f">
+  <div class="word-main">
+    <button class="play" data-audio="w-71d3435f" aria-label="Play マイナンバー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>マイナンバー<rt>マイナンバー</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">mainanbaa</span></div>
+    <div class="word-mean"><span data-vi="mã số cá nhân (My Number)">mã số cá nhân (My Number)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-a36ef01cda05" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>会社<rt>かいしゃ</rt></ruby>で、<b>マイナンバー</b>を<ruby>聞<rt>き</rt></ruby>かれました。</div><div class="ex-vi"><span data-vi="Tôi được công ty hỏi mã số My Number.">Tôi được công ty hỏi mã số My Number.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-8b3aeb0b">
+  <div class="word-main">
+    <button class="play" data-audio="w-8b3aeb0b" aria-label="Play マイナンバーカード"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>マイナンバーカード<rt>マイナンバー カード</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">mainanbaa kaado</span></div>
+    <div class="word-mean"><span data-vi="thẻ My Number">thẻ My Number</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-a05367574c33" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b>マイナンバーカード</b>は、<ruby>保険証<rt>ほけんしょう</rt></ruby>としても<ruby>使<rt>つか</rt></ruby>えます。</div><div class="ex-vi"><span data-vi="Thẻ My Number cũng dùng được như thẻ bảo hiểm y tế.">Thẻ My Number cũng dùng được như thẻ bảo hiểm y tế.</span></div></div>
+  </div>
+</li>
+</ol>
+<h3 class="sec"><span data-vi="Bảo hiểm, lương hưu và thuế">Bảo hiểm, lương hưu và thuế</span> <small>8 <span data-vi="từ">từ</span></small></h3><ol class="words">
+<li class="word" id="w-463fbb56">
+  <div class="word-main">
+    <button class="play" data-audio="w-463fbb56" aria-label="Play 国民健康保険"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>国民健康保険<rt>こくみん けんこう ほけん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kokumin kenkou hoken</span></div>
+    <div class="word-mean"><span data-vi="bảo hiểm y tế quốc dân">bảo hiểm y tế quốc dân</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-e4fd7617d772" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>留学生<rt>りゅうがくせい</rt></ruby>も<b><ruby>国民健康保険<rt>こくみんけんこうほけん</rt></ruby></b>に<ruby>入<rt>はい</rt></ruby>ります。</div><div class="ex-vi"><span data-vi="Du học sinh cũng tham gia bảo hiểm y tế quốc dân.">Du học sinh cũng tham gia bảo hiểm y tế quốc dân.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-24940f34">
+  <div class="word-main">
+    <button class="play" data-audio="w-24940f34" aria-label="Play 国民年金"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>国民年金<rt>こくみん ねんきん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kokumin nenkin</span></div>
+    <div class="word-mean"><span data-vi="lương hưu quốc dân">lương hưu quốc dân</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-8959dadbe85a" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>二十歳<rt>はたち</rt></ruby>になったら、<b><ruby>国民年金<rt>こくみんねんきん</rt></ruby></b>に<ruby>入<rt>はい</rt></ruby>ります。</div><div class="ex-vi"><span data-vi="Khi tròn hai mươi tuổi thì tham gia lương hưu quốc dân.">Khi tròn hai mươi tuổi thì tham gia lương hưu quốc dân.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-c3686cba">
+  <div class="word-main">
+    <button class="play" data-audio="w-c3686cba" aria-label="Play 保険料"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>保険料<rt>ほけんりょう</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">hokenryou</span></div>
+    <div class="word-mean"><span data-vi="phí bảo hiểm">phí bảo hiểm</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-4fac20d5c04a" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>保険料<rt>ほけんりょう</rt></ruby></b>は、コンビニでも<ruby>払<rt>はら</rt></ruby>えます。</div><div class="ex-vi"><span data-vi="Phí bảo hiểm cũng có thể trả ở cửa hàng tiện lợi.">Phí bảo hiểm cũng có thể trả ở cửa hàng tiện lợi.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-edb2545d">
+  <div class="word-main">
+    <button class="play" data-audio="w-edb2545d" aria-label="Play 住民税"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>住民税<rt>じゅうみんぜい</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">juuminzei</span></div>
+    <div class="word-mean"><span data-vi="thuế cư trú (thuế địa phương)">thuế cư trú (thuế địa phương)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-18c78661e74f" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>住民税<rt>じゅうみんぜい</rt></ruby></b>は、<ruby>前<rt>まえ</rt></ruby>の<ruby>年<rt>とし</rt></ruby>の<ruby>収入<rt>しゅうにゅう</rt></ruby>で<ruby>決<rt>き</rt></ruby>まります。</div><div class="ex-vi"><span data-vi="Thuế cư trú được tính theo thu nhập của năm trước.">Thuế cư trú được tính theo thu nhập của năm trước.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-725139ff">
+  <div class="word-main">
+    <button class="play" data-audio="w-725139ff" aria-label="Play 税金"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>税金<rt>ぜいきん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">zeikin</span><span class="lv lv-N2">N2</span></div>
+    <div class="word-mean"><span data-vi="tiền thuế">tiền thuế</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-c31b89a94cdf" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>税金<rt>ぜいきん</rt></ruby></b>は、<ruby>給料<rt>きゅうりょう</rt></ruby>から<ruby>引<rt>ひ</rt></ruby>かれています。</div><div class="ex-vi"><span data-vi="Tiền thuế được trừ vào lương.">Tiền thuế được trừ vào lương.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-6783320e">
+  <div class="word-main">
+    <button class="play" data-audio="w-6783320e" aria-label="Play 納付書"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>納付書<rt>のうふしょ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">noufusho</span></div>
+    <div class="word-mean"><span data-vi="giấy báo nộp tiền (thuế, bảo hiểm)">giấy báo nộp tiền (thuế, bảo hiểm)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-ad3e4123e55b" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>納付書<rt>のうふしょ</rt></ruby></b>が<ruby>届<rt>とど</rt></ruby>いたら、<ruby>期限<rt>きげん</rt></ruby>までに<ruby>払<rt>はら</rt></ruby>ってください。</div><div class="ex-vi"><span data-vi="Khi nhận được giấy báo nộp tiền, hãy trả trước hạn.">Khi nhận được giấy báo nộp tiền, hãy trả trước hạn.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-71d7458d">
+  <div class="word-main">
+    <button class="play" data-audio="w-71d7458d" aria-label="Play 免除"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>免除<rt>めんじょ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">menjo</span><span class="lv lv-N1">N1</span></div>
+    <div class="word-mean"><span data-vi="miễn (đóng)">miễn (đóng)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-75326f026a30" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>収入<rt>しゅうにゅう</rt></ruby>が<ruby>少<rt>すく</rt></ruby>ないときは、<ruby>保険料<rt>ほけんりょう</rt></ruby>の<b><ruby>免除<rt>めんじょ</rt></ruby></b>を<ruby>申請<rt>しんせい</rt></ruby>できます。</div><div class="ex-vi"><span data-vi="Khi thu nhập thấp, có thể xin miễn đóng phí bảo hiểm.">Khi thu nhập thấp, có thể xin miễn đóng phí bảo hiểm.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-302a1b06">
+  <div class="word-main">
+    <button class="play" data-audio="w-302a1b06" aria-label="Play 脱退一時金"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>脱退一時金<rt>だったい いちじきん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">dattai ichijikin</span></div>
+    <div class="word-mean"><span data-vi="tiền hoàn lương hưu một lần">tiền hoàn lương hưu một lần</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-d54de04de2cf" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>帰国<rt>きこく</rt></ruby>したら、<b><ruby>脱退一時金<rt>だったいいちじきん</rt></ruby></b>を<ruby>申請<rt>しんせい</rt></ruby>するつもりです。</div><div class="ex-vi"><span data-vi="Về nước rồi, tôi định xin tiền hoàn lương hưu một lần.">Về nước rồi, tôi định xin tiền hoàn lương hưu một lần.</span></div></div>
+  </div>
+</li>
+</ol>
+<h3 class="sec"><span data-vi="Ngân hàng và bưu điện">Ngân hàng và bưu điện</span> <small>12 <span data-vi="từ">từ</span></small></h3><ol class="words">
+<li class="word" id="w-fb2a4428">
+  <div class="word-main">
+    <button class="play" data-audio="w-fb2a4428" aria-label="Play 銀行"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>銀行<rt>ぎんこう</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">ginkou</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="ngân hàng">ngân hàng</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-fb76e184c9b5" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>日曜日<rt>にちようび</rt></ruby>は、<b><ruby>銀行<rt>ぎんこう</rt></ruby></b>の<ruby>窓口<rt>まどぐち</rt></ruby>が<ruby>休<rt>やす</rt></ruby>みです。</div><div class="ex-vi"><span data-vi="Chủ nhật quầy giao dịch của ngân hàng nghỉ.">Chủ nhật quầy giao dịch của ngân hàng nghỉ.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-ca37bfed">
+  <div class="word-main">
+    <button class="play" data-audio="w-ca37bfed" aria-label="Play 口座"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>口座<rt>こうざ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kouza</span><span class="lv lv-N3">N3</span></div>
+    <div class="word-mean"><span data-vi="tài khoản (ngân hàng)">tài khoản (ngân hàng)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-2080b677e499" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>給料<rt>きゅうりょう</rt></ruby>は、この<b><ruby>口座<rt>こうざ</rt></ruby></b>に<ruby>振<rt>ふ</rt></ruby>り<ruby>込<rt>こ</rt></ruby>まれます。</div><div class="ex-vi"><span data-vi="Lương được chuyển vào tài khoản này.">Lương được chuyển vào tài khoản này.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-ad8615a9">
+  <div class="word-main">
+    <button class="play" data-audio="w-ad8615a9" aria-label="Play 通帳"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>通帳<rt>つうちょう</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">tsuuchou</span></div>
+    <div class="word-mean"><span data-vi="sổ tài khoản">sổ tài khoản</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-e911c6c49dd6" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>通帳<rt>つうちょう</rt></ruby></b>と<ruby>印鑑<rt>いんかん</rt></ruby>を<ruby>持<rt>も</rt></ruby>って、<ruby>銀行<rt>ぎんこう</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。</div><div class="ex-vi"><span data-vi="Tôi mang sổ tài khoản và con dấu đến ngân hàng.">Tôi mang sổ tài khoản và con dấu đến ngân hàng.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-a962a298">
+  <div class="word-main">
+    <button class="play" data-audio="w-a962a298" aria-label="Play キャッシュカード"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>キャッシュカード<rt>キャッシュ カード</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">kyasshu kaado</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="thẻ ATM">thẻ ATM</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-f55169572bc8" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b>キャッシュカード</b>を、なくしてしまいました。</div><div class="ex-vi"><span data-vi="Tôi lỡ làm mất thẻ ATM rồi.">Tôi lỡ làm mất thẻ ATM rồi.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-d4137ec2">
+  <div class="word-main">
+    <button class="play" data-audio="w-d4137ec2" aria-label="Play 暗証番号"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>暗証番号<rt>あんしょう ばんごう</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">anshou bangou</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="mã PIN">mã PIN</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-3dcccfe42125" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>暗証番号<rt>あんしょうばんごう</rt></ruby></b>は、ほかの<ruby>人<rt>ひと</rt></ruby>に<ruby>教<rt>おし</rt></ruby>えないでください。</div><div class="ex-vi"><span data-vi="Đừng cho người khác biết mã PIN.">Đừng cho người khác biết mã PIN.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-a8499c2d">
+  <div class="word-main">
+    <button class="play" data-audio="w-a8499c2d" aria-label="Play 印鑑"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>印鑑<rt>いんかん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">inkan</span><span class="lv lv-N3">N3</span></div>
+    <div class="word-mean"><span data-vi="con dấu">con dấu</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-8f57e6a78ee6" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>印鑑<rt>いんかん</rt></ruby></b>がなくても、サインで<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>ですか。</div><div class="ex-vi"><span data-vi="Không có con dấu thì ký tên có được không?">Không có con dấu thì ký tên có được không?</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-75e2f4c8">
+  <div class="word-main">
+    <button class="play" data-audio="w-75e2f4c8" aria-label="Play 振込"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>振込<rt>ふりこみ</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">furikomi</span></div>
+    <div class="word-mean"><span data-vi="chuyển khoản">chuyển khoản</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-b6f268e95fa9" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>家賃<rt>やちん</rt></ruby>は、<ruby>毎月<rt>まいつき</rt></ruby><b><ruby>振込<rt>ふりこみ</rt></ruby></b>で<ruby>払<rt>はら</rt></ruby>っています。</div><div class="ex-vi"><span data-vi="Tiền nhà tôi trả hằng tháng bằng chuyển khoản.">Tiền nhà tôi trả hằng tháng bằng chuyển khoản.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-23a85d1e">
+  <div class="word-main">
+    <button class="play" data-audio="w-23a85d1e" aria-label="Play 送金"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>送金<rt>そうきん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">soukin</span><span class="lv lv-N3">N3</span></div>
+    <div class="word-mean"><span data-vi="gửi tiền (về nước, ra nước ngoài)">gửi tiền (về nước, ra nước ngoài)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-1e841eb43b51" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>週末<rt>しゅうまつ</rt></ruby>に、ベトナムの<ruby>家族<rt>かぞく</rt></ruby>へ<b><ruby>送金<rt>そうきん</rt></ruby></b>します。</div><div class="ex-vi"><span data-vi="Cuối tuần tôi gửi tiền về cho gia đình ở Việt Nam.">Cuối tuần tôi gửi tiền về cho gia đình ở Việt Nam.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-f666cfc5">
+  <div class="word-main">
+    <button class="play" data-audio="w-f666cfc5" aria-label="Play 預ける"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>預ける<rt>あずける</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">azukeru</span><span class="lv lv-N3">N3</span></div>
+    <div class="word-mean"><span data-vi="gửi (tiền vào)">gửi (tiền vào)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-7661173d1a9a" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>使<rt>つか</rt></ruby>わないお<ruby>金<rt>かね</rt></ruby>は、<ruby>銀行<rt>ぎんこう</rt></ruby>に<b><ruby>預<rt>あず</rt></ruby>け</b>ましょう。</div><div class="ex-vi"><span data-vi="Tiền chưa dùng thì hãy gửi vào ngân hàng.">Tiền chưa dùng thì hãy gửi vào ngân hàng.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-48ff2bd8">
+  <div class="word-main">
+    <button class="play" data-audio="w-48ff2bd8" aria-label="Play 引き出す"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>引き出す<rt>ひきだす</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">hikidasu</span><span class="lv lv-N3">N3</span></div>
+    <div class="word-mean"><span data-vi="rút (tiền)">rút (tiền)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-cb24286c2287" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">コンビニでお<ruby>金<rt>かね</rt></ruby>を<b><ruby>引<rt>ひ</rt></ruby>き<ruby>出<rt>だ</rt></ruby></b>しました。</div><div class="ex-vi"><span data-vi="Tôi đã rút tiền ở cửa hàng tiện lợi.">Tôi đã rút tiền ở cửa hàng tiện lợi.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-3496aac8">
+  <div class="word-main">
+    <button class="play" data-audio="w-3496aac8" aria-label="Play 残高"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>残高<rt>ざんだか</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">zandaka</span><span class="lv lv-N2">N2</span></div>
+    <div class="word-mean"><span data-vi="số dư">số dư</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-1fbc0e417b04" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>送金<rt>そうきん</rt></ruby>する<ruby>前<rt>まえ</rt></ruby>に、<ruby>口座<rt>こうざ</rt></ruby>の<b><ruby>残高<rt>ざんだか</rt></ruby></b>を<ruby>確<rt>たし</rt></ruby>かめます。</div><div class="ex-vi"><span data-vi="Trước khi gửi tiền, tôi kiểm tra số dư tài khoản.">Trước khi gửi tiền, tôi kiểm tra số dư tài khoản.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-85d9027e">
+  <div class="word-main">
+    <button class="play" data-audio="w-85d9027e" aria-label="Play 郵便局"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>郵便局<rt>ゆうびんきょく</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">yuubinkyoku</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="bưu điện">bưu điện</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-5906b8896888" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>郵便局<rt>ゆうびんきょく</rt></ruby></b>でも、<ruby>口座<rt>こうざ</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ることができます。</div><div class="ex-vi"><span data-vi="Ở bưu điện cũng có thể mở tài khoản.">Ở bưu điện cũng có thể mở tài khoản.</span></div></div>
+  </div>
+</li>
+</ol>
+<h3 class="sec"><span data-vi="Xuất nhập cảnh và tư cách lưu trú">Xuất nhập cảnh và tư cách lưu trú</span> <small>7 <span data-vi="từ">từ</span></small></h3><ol class="words">
+<li class="word" id="w-6c06b8de">
+  <div class="word-main">
+    <button class="play" data-audio="w-6c06b8de" aria-label="Play 入管"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>入管<rt>にゅうかん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">nyuukan</span></div>
+    <div class="word-mean"><span data-vi="cục xuất nhập cảnh (gọi tắt)">cục xuất nhập cảnh (gọi tắt)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-71fc7141912f" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>入管<rt>にゅうかん</rt></ruby></b>で、<ruby>在留<rt>ざいりゅう</rt></ruby>カードを<ruby>新<rt>あたら</rt></ruby>しくしてもらいました。</div><div class="ex-vi"><span data-vi="Tôi đã được làm thẻ cư trú mới ở cục xuất nhập cảnh.">Tôi đã được làm thẻ cư trú mới ở cục xuất nhập cảnh.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-a4a2fca1">
+  <div class="word-main">
+    <button class="play" data-audio="w-a4a2fca1" aria-label="Play 在留資格"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>在留資格<rt>ざいりゅう しかく</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">zairyuu shikaku</span></div>
+    <div class="word-mean"><span data-vi="tư cách lưu trú">tư cách lưu trú</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-a0c9a6a15dad" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>私<rt>わたし</rt></ruby>の<b><ruby>在留資格<rt>ざいりゅうしかく</rt></ruby></b>は<ruby>特定技能<rt>とくていぎのう</rt></ruby>です。</div><div class="ex-vi"><span data-vi="Tư cách lưu trú của tôi là kỹ năng đặc định.">Tư cách lưu trú của tôi là kỹ năng đặc định.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-7a6cf290">
+  <div class="word-main">
+    <button class="play" data-audio="w-7a6cf290" aria-label="Play 在留期間"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>在留期間<rt>ざいりゅう きかん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">zairyuu kikan</span></div>
+    <div class="word-mean"><span data-vi="thời hạn lưu trú">thời hạn lưu trú</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-a9de40b2aae4" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b><ruby>在留期間<rt>ざいりゅうきかん</rt></ruby></b>は、<ruby>在留<rt>ざいりゅう</rt></ruby>カードの<ruby>表<rt>おもて</rt></ruby>に<ruby>書<rt>か</rt></ruby>いてあります。</div><div class="ex-vi"><span data-vi="Thời hạn lưu trú được ghi ở mặt trước thẻ cư trú.">Thời hạn lưu trú được ghi ở mặt trước thẻ cư trú.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-c160955b">
+  <div class="word-main">
+    <button class="play" data-audio="w-c160955b" aria-label="Play ビザ更新"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>ビザ更新<rt>ビザ こうしん</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">biza koushin</span></div>
+    <div class="word-mean"><span data-vi="gia hạn visa">gia hạn visa</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-a5478346553e" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>来月<rt>らいげつ</rt></ruby>、<b>ビザ<ruby>更新<rt>こうしん</rt></ruby></b>のために<ruby>入管<rt>にゅうかん</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。</div><div class="ex-vi"><span data-vi="Tháng sau tôi đến cục xuất nhập cảnh để gia hạn visa.">Tháng sau tôi đến cục xuất nhập cảnh để gia hạn visa.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-10c9553b">
+  <div class="word-main">
+    <button class="play" data-audio="w-10c9553b" aria-label="Play 資格外活動許可"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>資格外活動許可<rt>しかくがい かつどう きょか</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">shikakugai katsudou kyoka</span></div>
+    <div class="word-mean"><span data-vi="giấy phép làm thêm (hoạt động ngoài tư cách)">giấy phép làm thêm (hoạt động ngoài tư cách)</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-7a9617a461fe" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja">アルバイトをするには、<b><ruby>資格外活動許可<rt>しかくがいかつどうきょか</rt></ruby></b>が<ruby>必要<rt>ひつよう</rt></ruby>です。</div><div class="ex-vi"><span data-vi="Muốn đi làm thêm thì cần giấy phép hoạt động ngoài tư cách.">Muốn đi làm thêm thì cần giấy phép hoạt động ngoài tư cách.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-2a470ab8">
+  <div class="word-main">
+    <button class="play" data-audio="w-2a470ab8" aria-label="Play パスポート"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>パスポート<rt>パスポート</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">pasupooto</span><span class="lv lv-N5">N5</span></div>
+    <div class="word-mean"><span data-vi="hộ chiếu">hộ chiếu</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-8135f5068f21" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><b>パスポート</b>の<ruby>更新<rt>こうしん</rt></ruby>は、<ruby>大使館<rt>たいしかん</rt></ruby>か<ruby>領事館<rt>りょうじかん</rt></ruby>でします。</div><div class="ex-vi"><span data-vi="Gia hạn hộ chiếu thì làm ở đại sứ quán hoặc lãnh sự quán.">Gia hạn hộ chiếu thì làm ở đại sứ quán hoặc lãnh sự quán.</span></div></div>
+  </div>
+</li>
+<li class="word" id="w-56c23eaf">
+  <div class="word-main">
+    <button class="play" data-audio="w-56c23eaf" aria-label="Play 一時帰国"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="word-ja"><ruby>一時帰国<rt>いちじ きこく</rt></ruby></div>
+    <div class="word-sub"><span class="romaji">ichiji kikoku</span></div>
+    <div class="word-mean"><span data-vi="về nước tạm thời">về nước tạm thời</span></div>
+  </div>
+  <div class="ex">
+    <button class="play sm" data-audio="s-f106b753730b" aria-label="Play example"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
+    <div class="ex-body"><div class="ex-ja"><ruby>夏休<rt>なつやす</rt></ruby>みに、<ruby>二週間<rt>にしゅうかん</rt></ruby>だけ<b><ruby>一時帰国<rt>いちじきこく</rt></ruby></b>します。</div><div class="ex-vi"><span data-vi="Kỳ nghỉ hè tôi về nước hai tuần.">Kỳ nghỉ hè tôi về nước hai tuần.</span></div></div>
+  </div>
+</li>
+</ol>
+<h2><span data-vi="Bảng tranh từ vựng">Bảng tranh từ vựng</span></h2>
+<p style="margin:0 2px 8px;color:var(--mut);font-size:13px"><span data-vi="Chạm vào tranh để nghe phát âm">Chạm vào tranh để nghe phát âm</span></p>
+<figure class="tree"><figcaption><span data-vi=""></span></figcaption></figure>
+<ul class="tiles"><li><button class="tile" data-audio="w-610d77b2"><img src="images/e-1f3db.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>市役所<rt>しやくしょ</rt></ruby></span><span class="tile-vi"><span data-vi="tòa thị chính (ủy ban thành phố)">tòa thị chính (ủy ban thành phố)</span></span></button></li><li><button class="tile" data-audio="w-57abb5a0"><img src="images/e-270d.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>署名<rt>しょめい</rt></ruby></span><span class="tile-vi"><span data-vi="chữ ký">chữ ký</span></span></button></li><li><button class="tile" data-audio="w-506d11e4"><img src="images/e-1f4f8.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>証明写真<rt>しょうめい しゃしん</rt></ruby></span><span class="tile-vi"><span data-vi="ảnh thẻ">ảnh thẻ</span></span></button></li><li><button class="tile" data-audio="w-81ec9986"><img src="images/e-1f69a.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>引っ越し<rt>ひっこし</rt></ruby></span><span class="tile-vi"><span data-vi="chuyển nhà">chuyển nhà</span></span></button></li><li><button class="tile" data-audio="w-74941d07"><img src="images/e-1faaa.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>在留カード<rt>ざいりゅう カード</rt></ruby></span><span class="tile-vi"><span data-vi="thẻ cư trú (thẻ ngoại kiều)">thẻ cư trú (thẻ ngoại kiều)</span></span></button></li><li><button class="tile" data-audio="w-fb2a4428"><img src="images/e-1f3e6.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>銀行<rt>ぎんこう</rt></ruby></span><span class="tile-vi"><span data-vi="ngân hàng">ngân hàng</span></span></button></li><li><button class="tile" data-audio="w-a962a298"><img src="images/e-1f4b3.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>キャッシュカード<rt>キャッシュ カード</rt></ruby></span><span class="tile-vi"><span data-vi="thẻ ATM">thẻ ATM</span></span></button></li><li><button class="tile" data-audio="w-d4137ec2"><img src="images/e-1f522.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>暗証番号<rt>あんしょう ばんごう</rt></ruby></span><span class="tile-vi"><span data-vi="mã PIN">mã PIN</span></span></button></li><li><button class="tile" data-audio="w-23a85d1e"><img src="images/e-1f4b8.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>送金<rt>そうきん</rt></ruby></span><span class="tile-vi"><span data-vi="gửi tiền (về nước, ra nước ngoài)">gửi tiền (về nước, ra nước ngoài)</span></span></button></li><li><button class="tile" data-audio="w-85d9027e"><img src="images/e-1f3e3.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>郵便局<rt>ゆうびんきょく</rt></ruby></span><span class="tile-vi"><span data-vi="bưu điện">bưu điện</span></span></button></li><li><button class="tile" data-audio="w-6c06b8de"><img src="images/e-1f6c2.svg" alt="" width="56" height="56" loading="lazy"><span class="tile-ja"><ruby>入管<rt>にゅうかん</rt></ruby></span><span class="tile-vi"><span data-vi="cục xuất nhập cảnh (gọi tắt)">cục xuất nhập cảnh (gọi tắt)</span></span></button></li></ul>
+<h2><span data-vi="Mẫu câu dùng ngay">Mẫu câu dùng ngay</span></h2>
+<ul class="pats"><li class="ex"><button class="play sm" data-audio="s-33d3d68c0add" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><ruby>引<rt>ひ</rt></ruby>っ<ruby>越<rt>こ</rt></ruby>しの<ruby>手続<rt>てつづ</rt></ruby>きは、どの<ruby>窓口<rt>まどぐち</rt></ruby>ですか。</div><div class="ex-vi"><span data-vi="Thủ tục chuyển nhà làm ở quầy nào ạ?">Thủ tục chuyển nhà làm ở quầy nào ạ?</span></div></div></li><li class="ex"><button class="play sm" data-audio="s-3918f13a9795" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><ruby>住民票<rt>じゅうみんひょう</rt></ruby>を<ruby>一通<rt>いっつう</rt></ruby>お<ruby>願<rt>ねが</rt></ruby>いします。</div><div class="ex-vi"><span data-vi="Cho tôi xin một bản phiếu cư trú.">Cho tôi xin một bản phiếu cư trú.</span></div></div></li><li class="ex"><button class="play sm" data-audio="s-f0801b582cfb" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja">この<ruby>書類<rt>しょるい</rt></ruby>の<ruby>書<rt>か</rt></ruby>き<ruby>方<rt>かた</rt></ruby>を<ruby>教<rt>おし</rt></ruby>えてください。</div><div class="ex-vi"><span data-vi="Xin chỉ cho tôi cách điền giấy này.">Xin chỉ cho tôi cách điền giấy này.</span></div></div></li><li class="ex"><button class="play sm" data-audio="s-9ab036f779c9" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><ruby>口座<rt>こうざ</rt></ruby>を<ruby>作<rt>つく</rt></ruby>るには、<ruby>何<rt>なに</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>ですか。</div><div class="ex-vi"><span data-vi="Muốn mở tài khoản thì cần những gì?">Muốn mở tài khoản thì cần những gì?</span></div></div></li><li class="ex"><button class="play sm" data-audio="s-90a9a169fdb6" aria-label="Play"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><ruby>在留<rt>ざいりゅう</rt></ruby>カードの<ruby>期限<rt>きげん</rt></ruby>が、もうすぐ<ruby>切<rt>き</rt></ruby>れます。</div><div class="ex-vi"><span data-vi="Thẻ cư trú của tôi sắp hết hạn.">Thẻ cư trú của tôi sắp hết hạn.</span></div></div></li></ul>
+</main>
+<footer>家族 · 52</footer>
+<script id="cd-i18n" type="application/json">{"en":[],"id":[],"th":[],"hi":[],"bn":[],"ne":[],"my":[],"enMap":{},"idMap":{},"thMap":{},"hiMap":{},"bnMap":{},"neMap":{},"myMap":{}}</script>
+<script>
+(function(){
+  var LS={lang:'jlpt_ux_lang',furi:'cd_furi',mean:'cd_mean'};
+  var I18N=JSON.parse(document.getElementById('cd-i18n').textContent);
+  var LANGS={vi:'Tiếng Việt',en:'English',id:'Indonesia',th:'ไทย',hi:'हिन्दी',bn:'বাংলা',ne:'नेपाली',my:'မြန်မာ'};
+  function q(s,r){return (r||document).querySelector(s)}
+  function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+  function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  var m=(location.search.match(/[?&]lang=([a-z]{2})/i)||[])[1];
+  var lang=(m||get(LS.lang,'en')).toLowerCase(); if(!LANGS[lang]) lang='en';
+  function applyLang(l){
+    lang=l; set(LS.lang,l); document.documentElement.lang=l==='vi'?'vi':l;
+    qa('.tr').forEach(function(n){n.parentNode.classList.remove('translated');n.remove()});
+    if(l!=='vi'){
+      var map=I18N[l+'Map']||{};
+      qa('[data-vi]').forEach(function(n){
+        var s=map[n.getAttribute('data-vi')]; if(!s) return;
+        var e=document.createElement('span'); e.className='tr'; e.textContent=s; n.appendChild(e); n.classList.add('translated');
+      });
+    }
+    var sel=q('#lang'); if(sel) sel.value=l;
+    var h=I18N[l+'Map']&&I18N[l+'Map'][document.title];
+  }
+  // controls
+  var sel=q('#lang');
+  Object.keys(LANGS).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=LANGS[k];sel.appendChild(o)});
+  sel.addEventListener('change',function(){applyLang(sel.value)});
+  function toggle(id,key,cls,inv){
+    var b=q(id),on=get(key,inv?'0':'1')==='1';
+    function paint(){document.body.classList.toggle(cls,inv?on:!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi',LS.furi,'nofuri',false);
+  toggle('#t-mean',LS.mean,'nomean',false);
+  // audio
+  var audio=new Audio(),cur=null; audio.preload='none';
+  function stop(){if(cur){cur.classList.remove('on');cur=null}}
+  audio.addEventListener('ended',stop); audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; audio.pause(); stop(); if(same) return;
+    cur=b; b.classList.add('on'); audio.src='audio/'+b.getAttribute('data-audio')+'.mp3';
+    var p=audio.play(); if(p&&p.catch) p.catch(stop);
+  });
+  // báo cho app Flutter nếu có kênh MinnaHost
+  try{ if(window.MinnaHost&&MinnaHost.postMessage) MinnaHost.postMessage(JSON.stringify({type:'ready',topic:'gia-dinh'})) }catch(e){}
+  applyLang(lang);
+})();
+</script>
+</body></html>

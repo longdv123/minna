@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Đo dấu hiệu sinh tồn</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">バイタルサインを測る</span><h1>Đo dấu hiệu sinh tồn</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Đo dấu hiệu sinh tồn, báo cáo trị số và so sánh với lần trước mà không tự kết luận bệnh.</p>
+<section id="words">
+<h2>Từ vựng <small>· 18 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l03-w01.webp" alt="dấu hiệu sinh tồn" loading="lazy"><div class="vtext"><div class="vja">バイタルサイン</div><div class="ex-vi mean">dấu hiệu sinh tồn</div></div><button class="play" data-audio="audio/l03-w01.mp3" aria-label="Nghe バイタルサイン"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>検温<rt>けんおん</rt></ruby>では、バイタルサインをまとめて<ruby>測定<rt>そくてい</rt></ruby>してください。</span></div><div class="ex-vi">Trong vòng đo sinh hiệu, hãy đo các dấu hiệu sinh tồn cùng một lượt.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w02.webp" alt="thân nhiệt" loading="lazy"><div class="vtext"><div class="vja"><ruby>体温<rt>たいおん</rt></ruby></div><div class="ex-vi mean">thân nhiệt</div></div><button class="play" data-audio="audio/l03-w02.mp3" aria-label="Nghe 体温"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>体温<rt>たいおん</rt></ruby>は<ruby>腋窩<rt>えきか</rt></ruby>で<ruby>測定<rt>そくてい</rt></ruby>してください。</span></div><div class="ex-vi">Hãy đo thân nhiệt ở nách.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w03.webp" alt="huyết áp" loading="lazy"><div class="vtext"><div class="vja"><ruby>血圧<rt>けつあつ</rt></ruby></div><div class="ex-vi mean">huyết áp</div></div><button class="play" data-audio="audio/l03-w03.mp3" aria-label="Nghe 血圧"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>血圧<rt>けつあつ</rt></ruby>は<ruby>上腕<rt>じょうわん</rt></ruby>で<ruby>測定<rt>そくてい</rt></ruby>してください。</span></div><div class="ex-vi">Hãy đo huyết áp ở cánh tay trên.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w04.webp" alt="mạch" loading="lazy"><div class="vtext"><div class="vja"><ruby>脈拍<rt>みゃくはく</rt></ruby></div><div class="ex-vi mean">mạch</div></div><button class="play" data-audio="audio/l03-w04.mp3" aria-label="Nghe 脈拍"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>脈拍<rt>みゃくはく</rt></ruby>が<ruby>不整<rt>ふせい</rt></ruby>なら、<ruby>数値<rt>すうち</rt></ruby>と<ruby>脈<rt>みゃく</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>を<ruby>伝<rt>つた</rt></ruby>えてください。</span></div><div class="ex-vi">Nếu mạch không đều thì hãy báo trị số và tình trạng mạch.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w05.webp" alt="hô hấp, nhịp thở" loading="lazy"><div class="vtext"><div class="vja"><ruby>呼吸<rt>こきゅう</rt></ruby></div><div class="ex-vi mean">hô hấp, nhịp thở</div></div><button class="play" data-audio="audio/l03-w05.mp3" aria-label="Nghe 呼吸"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>呼吸<rt>こきゅう</rt></ruby>は<ruby>胸<rt>むね</rt></ruby>の<ruby>動<rt>うご</rt></ruby>きを<ruby>見<rt>み</rt></ruby>て、<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>数<rt>かぞ</rt></ruby>えてください。</span></div><div class="ex-vi">Hãy quan sát cử động lồng ngực và cùng đếm nhịp thở.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w06.webp" alt="độ bão hòa oxy" loading="lazy"><div class="vtext"><div class="vja"><ruby>酸素飽和度<rt>さんそほうわど</rt></ruby></div><div class="ex-vi mean">độ bão hòa oxy</div></div><button class="play" data-audio="audio/l03-w06.mp3" aria-label="Nghe 酸素飽和度"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Trong ca hay nói «サチュレーション».</div><div class="vex"><button class="play sm" data-audio="audio/l03-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>酸素飽和度<rt>さんそほうわど</rt></ruby>が<ruby>前回<rt>ぜんかい</rt></ruby>より<ruby>低<rt>ひく</rt></ruby>く<ruby>出<rt>で</rt></ruby>ています。</span></div><div class="ex-vi">Kết quả đo độ bão hòa oxy thấp hơn lần trước.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w07.webp" alt="nhiệt kế" loading="lazy"><div class="vtext"><div class="vja"><ruby>体温計<rt>たいおんけい</rt></ruby></div><div class="ex-vi mean">nhiệt kế</div></div><button class="play" data-audio="audio/l03-w07.mp3" aria-label="Nghe 体温計"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>体温計<rt>たいおんけい</rt></ruby>は<ruby>腋窩<rt>えきか</rt></ruby>にしっかり<ruby>挟<rt>はさ</rt></ruby>んでください。</span></div><div class="ex-vi">Hãy kẹp chặt nhiệt kế ở nách.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w08.webp" alt="máy đo huyết áp" loading="lazy"><div class="vtext"><div class="vja"><ruby>血圧計<rt>けつあつけい</rt></ruby></div><div class="ex-vi mean">máy đo huyết áp</div></div><button class="play" data-audio="audio/l03-w08.mp3" aria-label="Nghe 血圧計"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>血圧計<rt>けつあつけい</rt></ruby>を<ruby>持<rt>も</rt></ruby>って、<ruby>南側<rt>みなみがわ</rt></ruby>の<ruby>病室<rt>びょうしつ</rt></ruby>へ<ruby>行<rt>い</rt></ruby>ってください。</span></div><div class="ex-vi">Hãy mang máy đo huyết áp tới buồng bệnh phía nam.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w09.webp" alt="bao đo huyết áp" loading="lazy"><div class="vtext"><div class="vja">マンシェット</div><div class="ex-vi mean">bao đo huyết áp</div></div><button class="play" data-audio="audio/l03-w09.mp3" aria-label="Nghe マンシェット"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Bao đo được quấn trực tiếp lên da, không quấn ngoài áo dày.</div><div class="vex"><button class="play sm" data-audio="audio/l03-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>マンシェットは<ruby>肌<rt>はだ</rt></ruby>に<ruby>直接<rt>ちょくせつ</rt></ruby><ruby>巻<rt>ま</rt></ruby>いてください。</span></div><div class="ex-vi">Hãy quấn bao đo huyết áp trực tiếp lên da.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w10.webp" alt="nách" loading="lazy"><div class="vtext"><div class="vja"><ruby>腋窩<rt>えきか</rt></ruby></div><div class="ex-vi mean">nách</div></div><button class="play" data-audio="audio/l03-w10.mp3" aria-label="Nghe 腋窩"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>体温計<rt>たいおんけい</rt></ruby>は、<ruby>腋窩<rt>えきか</rt></ruby>の<ruby>真<rt>ま</rt></ruby>ん<ruby>中<rt>なか</rt></ruby>に<ruby>入<rt>い</rt></ruby>れてください。</span></div><div class="ex-vi">Hãy đặt nhiệt kế vào giữa nách.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w11.webp" alt="đo" loading="lazy"><div class="vtext"><div class="vja"><ruby>測定<rt>そくてい</rt></ruby></div><div class="ex-vi mean">đo</div></div><button class="play" data-audio="audio/l03-w11.mp3" aria-label="Nghe 測定"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>測定<rt>そくてい</rt></ruby>した<ruby>数値<rt>すうち</rt></ruby>は、<ruby>見<rt>み</rt></ruby>たまま<ruby>書<rt>か</rt></ruby>いてください。</span></div><div class="ex-vi">Hãy ghi trị số đúng như đã đo.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w12.webp" alt="trị số" loading="lazy"><div class="vtext"><div class="vja"><ruby>数値<rt>すうち</rt></ruby></div><div class="ex-vi mean">trị số</div></div><button class="play" data-audio="audio/l03-w12.mp3" aria-label="Nghe 数値"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>数値<rt>すうち</rt></ruby>を<ruby>覚<rt>おぼ</rt></ruby>え<ruby>違<rt>ちが</rt></ruby>えたら、もう<ruby>一度<rt>いちど</rt></ruby><ruby>測定<rt>そくてい</rt></ruby>してください。</span></div><div class="ex-vi">Nếu nhớ nhầm trị số thì hãy đo lại.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w13.webp" alt="lần trước" loading="lazy"><div class="vtext"><div class="vja"><ruby>前回<rt>ぜんかい</rt></ruby></div><div class="ex-vi mean">lần trước</div></div><button class="play" data-audio="audio/l03-w13.mp3" aria-label="Nghe 前回"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>前回<rt>ぜんかい</rt></ruby>の<ruby>数値<rt>すうち</rt></ruby>と<ruby>今日<rt>きょう</rt></ruby>を<ruby>比<rt>くら</rt></ruby>べてから<ruby>伝<rt>つた</rt></ruby>えてください。</span></div><div class="ex-vi">Hãy so sánh trị số lần trước với trị số hôm nay rồi báo lại.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w14.webp" alt="tăng" loading="lazy"><div class="vtext"><div class="vja"><ruby>上昇<rt>じょうしょう</rt></ruby></div><div class="ex-vi mean">tăng</div></div><button class="play" data-audio="audio/l03-w14.mp3" aria-label="Nghe 上昇"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>体温<rt>たいおん</rt></ruby>が<ruby>前回<rt>ぜんかい</rt></ruby>より<ruby>上昇<rt>じょうしょう</rt></ruby>しています。</span></div><div class="ex-vi">Thân nhiệt tăng so với lần trước.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w15.webp" alt="giảm" loading="lazy"><div class="vtext"><div class="vja"><ruby>低下<rt>ていか</rt></ruby></div><div class="ex-vi mean">giảm</div></div><button class="play" data-audio="audio/l03-w15.mp3" aria-label="Nghe 低下"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>酸素飽和度<rt>さんそほうわど</rt></ruby>は、<ruby>前回<rt>ぜんかい</rt></ruby>より<ruby>低下<rt>ていか</rt></ruby>しています。</span></div><div class="ex-vi">Độ bão hòa oxy giảm so với lần trước.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w16.webp" alt="không đều" loading="lazy"><div class="vtext"><div class="vja"><ruby>不整<rt>ふせい</rt></ruby></div><div class="ex-vi mean">không đều</div></div><button class="play" data-audio="audio/l03-w16.mp3" aria-label="Nghe 不整"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Dùng để mô tả mạch đập không đều.</div><div class="vex"><button class="play sm" data-audio="audio/l03-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>脈拍<rt>みゃくはく</rt></ruby>が<ruby>不整<rt>ふせい</rt></ruby>なので、<ruby>見<rt>み</rt></ruby>たまま<ruby>伝<rt>つた</rt></ruby>えます。</span></div><div class="ex-vi">Mạch không đều nên em sẽ báo đúng những gì quan sát được.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w17.webp" alt="vòng đo sinh hiệu" loading="lazy"><div class="vtext"><div class="vja"><ruby>検温<rt>けんおん</rt></ruby></div><div class="ex-vi mean">vòng đo sinh hiệu</div></div><button class="play" data-audio="audio/l03-w17.mp3" aria-label="Nghe 検温"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Vòng đo sinh hiệu gồm đo thân nhiệt và các dấu hiệu sinh tồn khác.</div><div class="vex"><button class="play sm" data-audio="audio/l03-e17.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>検温<rt>けんおん</rt></ruby>は、<ruby>南側<rt>みなみがわ</rt></ruby>の<ruby>病室<rt>びょうしつ</rt></ruby>から<ruby>始<rt>はじ</rt></ruby>めてください。</span></div><div class="ex-vi">Hãy bắt đầu vòng đo sinh hiệu từ buồng bệnh phía nam.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l03-w18.webp" alt="cánh tay trên" loading="lazy"><div class="vtext"><div class="vja"><ruby>上腕<rt>じょうわん</rt></ruby></div><div class="ex-vi mean">cánh tay trên</div></div><button class="play" data-audio="audio/l03-w18.mp3" aria-label="Nghe 上腕"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l03-e18.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>上腕<rt>じょうわん</rt></ruby>を<ruby>出<rt>だ</rt></ruby>して、きつくならないように<ruby>服<rt>ふく</rt></ruby>をよけてください。</span></div><div class="ex-vi">Hãy để lộ cánh tay trên và vén áo sao cho không bị bó chặt.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l03-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Chị Nguyễn đo xong ở buồng bệnh phía nam và báo cáo với điều dưỡng chủ nhiệm, không tự kết luận bệnh.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l03-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>主任<rt>しゅにん</rt></ruby></span><div class="ex-ja"><span>グエンさん、<ruby>南側<rt>みなみがわ</rt></ruby>の<ruby>病室<rt>びょうしつ</rt></ruby>の<ruby>検温<rt>けんおん</rt></ruby>は<ruby>終<rt>お</rt></ruby>わりましたか。</span></div><div class="ex-vi">Nguyễn ơi, em hoàn thành vòng đo sinh hiệu ở buồng bệnh phía nam chưa?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l03-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>体温<rt>たいおん</rt></ruby>が<ruby>前回<rt>ぜんかい</rt></ruby>より<ruby>高<rt>たか</rt></ruby>くなっています。</span></div><div class="ex-vi">Dạ rồi. Thân nhiệt cao hơn lần trước.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l03-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>主任<rt>しゅにん</rt></ruby></span><div class="ex-ja"><span><ruby>記録<rt>きろく</rt></ruby>を<ruby>見<rt>み</rt></ruby>せてください。ほかに<ruby>気<rt>き</rt></ruby>になることはありますか。</span></div><div class="ex-vi">Em cho anh xem ghi chép nhé. Còn điều gì đáng chú ý nữa không?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l03-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>こちらです。<ruby>脈拍<rt>みゃくはく</rt></ruby>が<ruby>不整<rt>ふせい</rt></ruby>で、<ruby>酸素飽和度<rt>さんそほうわど</rt></ruby>も<ruby>低<rt>ひく</rt></ruby>くなっています。</span></div><div class="ex-vi">Đây ạ. Mạch không đều và độ bão hòa oxy cũng giảm.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l03-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>主任<rt>しゅにん</rt></ruby></span><div class="ex-ja"><span>すぐ<ruby>看護師長<rt>かんごしちょう</rt></ruby>へ<ruby>伝<rt>つた</rt></ruby>えてください。<ruby>私<rt>わたし</rt></ruby>も<ruby>患者<rt>かんじゃ</rt></ruby>さんの<ruby>所<rt>ところ</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。</span></div><div class="ex-vi">Em báo điều dưỡng trưởng ngay nhé. Anh cũng sẽ đến chỗ người bệnh.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l03-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>記録<rt>きろく</rt></ruby>を<ruby>持<rt>も</rt></ruby>って、すぐ<ruby>看護師長<rt>かんごしちょう</rt></ruby>のところへ<ruby>行<rt>い</rt></ruby>きます。</span></div><div class="ex-vi">Dạ. Em mang ghi chép đến chỗ điều dưỡng trưởng ngay.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l03-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>主任<rt>しゅにん</rt></ruby></span><div class="ex-ja"><span><ruby>呼吸<rt>こきゅう</rt></ruby>の<ruby>様子<rt>ようす</rt></ruby>も、<ruby>忘<rt>わす</rt></ruby>れずに<ruby>伝<rt>つた</rt></ruby>えてくださいね。</span></div><div class="ex-vi">Em nhớ báo cả tình trạng nhịp thở nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l03-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span><ruby>分<rt>わ</rt></ruby>かりました。<ruby>胸<rt>むね</rt></ruby>の<ruby>動<rt>うご</rt></ruby>きも<ruby>確認<rt>かくにん</rt></ruby>しましたので、<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>えます。</span></div><div class="ex-vi">Dạ em hiểu rồi. Em có kiểm tra cử động lồng ngực nên sẽ báo cùng ạ.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Điều dưỡng · Bài 3 · N4</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

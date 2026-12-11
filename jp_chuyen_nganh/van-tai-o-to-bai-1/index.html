@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Điểm danh trước ca lái</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">点呼を受ける</span><h1>Điểm danh trước ca lái</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Khai sức khỏe và giấc ngủ, thổi máy đo nồng độ cồn, đưa bằng lái và chỉ lên xe sau khi điểm danh trực tiếp xong.</p>
+<section id="words">
+<h2>Từ vựng <small>· 18 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l01-w01.webp" alt="điểm danh" loading="lazy"><div class="vtext"><div class="vja"><ruby>点呼<rt>てんこ</rt></ruby></div><div class="ex-vi mean">điểm danh</div></div><button class="play" data-audio="audio/l01-w01.mp3" aria-label="Nghe 点呼"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là buổi kiểm tra sức khỏe, việc uống rượu và phổ biến chỉ dẫn trước khi lái xe.</div><div class="vex"><button class="play sm" data-audio="audio/l01-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>点呼<rt>てんこ</rt></ruby>は<ruby>事務所<rt>じむしょ</rt></ruby>で<ruby>受<rt>う</rt></ruby>けてから、<ruby>車<rt>くるま</rt></ruby>に<ruby>乗<rt>の</rt></ruby>ってください。</span></div><div class="ex-vi">Hãy điểm danh ở văn phòng rồi mới lên xe.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w02.webp" alt="quản lý vận hành" loading="lazy"><div class="vtext"><div class="vja"><ruby>運行管理者<rt>うんこうかんりしゃ</rt></ruby></div><div class="ex-vi mean">quản lý vận hành</div></div><button class="play" data-audio="audio/l01-w02.mp3" aria-label="Nghe 運行管理者"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Người quản lý việc chạy xe và điểm danh tài xế.</div><div class="vex"><button class="play sm" data-audio="audio/l01-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>体調<rt>たいちょう</rt></ruby>のことは、<ruby>運行管理者<rt>うんこうかんりしゃ</rt></ruby>に<ruby>先<rt>さき</rt></ruby>に<ruby>伝<rt>つた</rt></ruby>えてください。</span></div><div class="ex-vi">Hãy báo tình trạng sức khỏe cho quản lý vận hành trước.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w03.webp" alt="tài xế" loading="lazy"><div class="vtext"><div class="vja"><ruby>乗務員<rt>じょうむいん</rt></ruby></div><div class="ex-vi mean">tài xế</div></div><button class="play" data-audio="audio/l01-w03.mp3" aria-label="Nghe 乗務員"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>乗務員<rt>じょうむいん</rt></ruby>は、<ruby>点呼<rt>てんこ</rt></ruby>が<ruby>終<rt>お</rt></ruby>わるまで<ruby>車<rt>くるま</rt></ruby>に<ruby>乗<rt>の</rt></ruby>らないでください。</span></div><div class="ex-vi">Tài xế đừng lên xe trước khi điểm danh xong.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w04.webp" alt="máy đo nồng độ cồn" loading="lazy"><div class="vtext"><div class="vja">アルコールチェッカー</div><div class="ex-vi mean">máy đo nồng độ cồn</div></div><button class="play" data-audio="audio/l01-w04.mp3" aria-label="Nghe アルコールチェッカー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là máy kiểm tra nồng độ cồn trong hơi thở.</div><div class="vex"><button class="play sm" data-audio="audio/l01-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>アルコールチェッカーに<ruby>呼気<rt>こき</rt></ruby>を<ruby>吹<rt>ふ</rt></ruby>き<ruby>入<rt>い</rt></ruby>れてください。</span></div><div class="ex-vi">Hãy thổi hơi vào máy đo nồng độ cồn.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w05.webp" alt="uống rượu" loading="lazy"><div class="vtext"><div class="vja"><ruby>飲酒<rt>いんしゅ</rt></ruby></div><div class="ex-vi mean">uống rượu</div></div><button class="play" data-audio="audio/l01-w05.mp3" aria-label="Nghe 飲酒"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>飲酒<rt>いんしゅ</rt></ruby>した<ruby>日<rt>ひ</rt></ruby>は、<ruby>乗務<rt>じょうむ</rt></ruby>できません。</span></div><div class="ex-vi">Ngày uống rượu thì không được làm ca lái.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w06.webp" alt="hơi thở" loading="lazy"><div class="vtext"><div class="vja"><ruby>呼気<rt>こき</rt></ruby></div><div class="ex-vi mean">hơi thở</div></div><button class="play" data-audio="audio/l01-w06.mp3" aria-label="Nghe 呼気"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>呼気<rt>こき</rt></ruby>の<ruby>測定<rt>そくてい</rt></ruby>が<ruby>終<rt>お</rt></ruby>わるまで、<ruby>待<rt>ま</rt></ruby>っていてください。</span></div><div class="ex-vi">Hãy chờ đến khi đo hơi thở xong.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w07.webp" alt="tình trạng sức khỏe" loading="lazy"><div class="vtext"><div class="vja"><ruby>体調<rt>たいちょう</rt></ruby></div><div class="ex-vi mean">tình trạng sức khỏe</div></div><button class="play" data-audio="audio/l01-w07.mp3" aria-label="Nghe 体調"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>今日<rt>きょう</rt></ruby>の<ruby>体調<rt>たいちょう</rt></ruby>を、<ruby>点呼<rt>てんこ</rt></ruby>で<ruby>申<rt>もう</rt></ruby>し<ruby>出<rt>で</rt></ruby>てください。</span></div><div class="ex-vi">Hãy khai tình trạng sức khỏe hôm nay lúc điểm danh.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w08.webp" alt="giấc ngủ" loading="lazy"><div class="vtext"><div class="vja"><ruby>睡眠<rt>すいみん</rt></ruby></div><div class="ex-vi mean">giấc ngủ</div></div><button class="play" data-audio="audio/l01-w08.mp3" aria-label="Nghe 睡眠"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>睡眠<rt>すいみん</rt></ruby>が<ruby>足<rt>た</rt></ruby>りないときは、<ruby>乗務<rt>じょうむ</rt></ruby>しないでください。</span></div><div class="ex-vi">Khi ngủ chưa đủ thì đừng làm ca lái.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w09.webp" alt="sốt" loading="lazy"><div class="vtext"><div class="vja"><ruby>発熱<rt>はつねつ</rt></ruby></div><div class="ex-vi mean">sốt</div></div><button class="play" data-audio="audio/l01-w09.mp3" aria-label="Nghe 発熱"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>発熱<rt>はつねつ</rt></ruby>があるので、<ruby>今日<rt>きょう</rt></ruby>は<ruby>乗務<rt>じょうむ</rt></ruby>できません。</span></div><div class="ex-vi">Em bị sốt nên hôm nay không làm ca lái được.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w10.webp" alt="bằng lái" loading="lazy"><div class="vtext"><div class="vja"><ruby>免許証<rt>めんきょしょう</rt></ruby></div><div class="ex-vi mean">bằng lái</div></div><button class="play" data-audio="audio/l01-w10.mp3" aria-label="Nghe 免許証"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>免許証<rt>めんきょしょう</rt></ruby>を<ruby>運行管理者<rt>うんこうかんりしゃ</rt></ruby>に<ruby>見<rt>み</rt></ruby>せてください。</span></div><div class="ex-vi">Hãy đưa bằng lái cho quản lý vận hành xem.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w11.webp" alt="làm ca lái" loading="lazy"><div class="vtext"><div class="vja"><ruby>乗務<rt>じょうむ</rt></ruby></div><div class="ex-vi mean">làm ca lái</div></div><button class="play" data-audio="audio/l01-w11.mp3" aria-label="Nghe 乗務"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>点呼<rt>てんこ</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>に<ruby>乗務<rt>じょうむ</rt></ruby>を<ruby>始<rt>はじ</rt></ruby>めないでください。</span></div><div class="ex-vi">Đừng bắt đầu ca lái trước khi điểm danh.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w12.webp" alt="khai báo" loading="lazy"><div class="vtext"><div class="vja"><ruby>申告<rt>しんこく</rt></ruby></div><div class="ex-vi mean">khai báo</div></div><button class="play" data-audio="audio/l01-w12.mp3" aria-label="Nghe 申告"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>発熱<rt>はつねつ</rt></ruby>は、<ruby>点呼<rt>てんこ</rt></ruby>の<ruby>申告<rt>しんこく</rt></ruby>で<ruby>伝<rt>つた</rt></ruby>えてください。</span></div><div class="ex-vi">Bị sốt thì hãy nói trong phần khai báo lúc điểm danh.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w13.webp" alt="không có gì bất thường" loading="lazy"><div class="vtext"><div class="vja"><ruby>異常なし<rt>いじょうなし</rt></ruby></div><div class="ex-vi mean">không có gì bất thường</div></div><button class="play" data-audio="audio/l01-w13.mp3" aria-label="Nghe 異常なし"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>体調<rt>たいちょう</rt></ruby>は<ruby>異常<rt>いじょう</rt></ruby>なしです。</span></div><div class="ex-vi">Sức khỏe không có gì bất thường.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w14.webp" alt="văn phòng" loading="lazy"><div class="vtext"><div class="vja"><ruby>事務所<rt>じむしょ</rt></ruby></div><div class="ex-vi mean">văn phòng</div></div><button class="play" data-audio="audio/l01-w14.mp3" aria-label="Nghe 事務所"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>点呼<rt>てんこ</rt></ruby>は<ruby>事務所<rt>じむしょ</rt></ruby>で<ruby>受<rt>う</rt></ruby>けてください。</span></div><div class="ex-vi">Hãy điểm danh ở văn phòng.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w15.webp" alt="có hơi rượu" loading="lazy"><div class="vtext"><div class="vja"><ruby>酒気帯び<rt>しゅきおび</rt></ruby></div><div class="ex-vi mean">có hơi rượu</div></div><button class="play" data-audio="audio/l01-w15.mp3" aria-label="Nghe 酒気帯び"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là tình trạng trong hơi thở vẫn còn cồn.</div><div class="vex"><button class="play sm" data-audio="audio/l01-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>酒気<rt>しゅき</rt></ruby><ruby>帯<rt>お</rt></ruby>びのときは、<ruby>車<rt>くるま</rt></ruby>を<ruby>運転<rt>うんてん</rt></ruby>してはいけません。</span></div><div class="ex-vi">Khi có hơi rượu thì không được lái xe.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w16.webp" alt="đo" loading="lazy"><div class="vtext"><div class="vja"><ruby>測定<rt>そくてい</rt></ruby></div><div class="ex-vi mean">đo</div></div><button class="play" data-audio="audio/l01-w16.mp3" aria-label="Nghe 測定"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>呼気<rt>こき</rt></ruby>の<ruby>測定<rt>そくてい</rt></ruby>は、<ruby>点呼<rt>てんこ</rt></ruby>のとき<ruby>毎回<rt>まいかい</rt></ruby>します。</span></div><div class="ex-vi">Mỗi lần điểm danh đều đo hơi thở.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w17.webp" alt="điểm danh trực tiếp" loading="lazy"><div class="vtext"><div class="vja"><ruby>対面点呼<rt>たいめんてんこ</rt></ruby></div><div class="ex-vi mean">điểm danh trực tiếp</div></div><button class="play" data-audio="audio/l01-w17.mp3" aria-label="Nghe 対面点呼"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là điểm danh bằng cách gặp mặt trực tiếp quản lý vận hành.</div><div class="vex"><button class="play sm" data-audio="audio/l01-e17.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>対面点呼<rt>たいめんてんこ</rt></ruby>は、<ruby>運行管理者<rt>うんこうかんりしゃ</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>で<ruby>受<rt>う</rt></ruby>けてください。</span></div><div class="ex-vi">Hãy điểm danh trực tiếp trước mặt quản lý vận hành.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l01-w18.webp" alt="trước ca lái" loading="lazy"><div class="vtext"><div class="vja"><ruby>乗務前<rt>じょうむまえ</rt></ruby></div><div class="ex-vi mean">trước ca lái</div></div><button class="play" data-audio="audio/l01-w18.mp3" aria-label="Nghe 乗務前"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l01-e18.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>乗務前<rt>じょうむまえ</rt></ruby>の<ruby>点呼<rt>てんこ</rt></ruby>が<ruby>終<rt>お</rt></ruby>わってから、<ruby>車<rt>くるま</rt></ruby>へ<ruby>行<rt>い</rt></ruby>ってください。</span></div><div class="ex-vi">Điểm danh trước ca lái xong rồi hãy ra xe.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l01-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Đầu ca, quản lý vận hành gọi chị Nguyễn vào văn phòng để điểm danh trước khi lên xe.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l01-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">運行管理者</span><div class="ex-ja"><span>グエンさん、おはよう。<ruby>点呼<rt>てんこ</rt></ruby>を<ruby>始<rt>はじ</rt></ruby>めるよ。<ruby>昨夜<rt>さくや</rt></ruby>はよく<ruby>眠<rt>ねむ</rt></ruby>れた？</span></div><div class="ex-vi">Nguyễn ơi, chào em. Anh bắt đầu điểm danh đây. Tối qua em ngủ ngon không?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l01-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>おはようございます。あまり<ruby>眠<rt>ねむ</rt></ruby>れませんでした。</span></div><div class="ex-vi">Em chào anh. Em ngủ không được bao nhiêu ạ.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l01-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">運行管理者</span><div class="ex-ja"><span><ruby>教<rt>おし</rt></ruby>えてくれてありがとう。<ruby>今日<rt>きょう</rt></ruby>は<ruby>乗務<rt>じょうむ</rt></ruby>しないで。<ruby>事務所<rt>じむしょ</rt></ruby>で<ruby>待<rt>ま</rt></ruby>っていて。</span></div><div class="ex-vi">Cảm ơn em đã nói. Hôm nay em đừng làm ca lái. Chờ ở văn phòng nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l01-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>体調<rt>たいちょう</rt></ruby>の<ruby>申告<rt>しんこく</rt></ruby>はどう<ruby>書<rt>か</rt></ruby>きますか。</span></div><div class="ex-vi">Dạ. Phần khai sức khỏe em viết thế nào ạ?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l01-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">運行管理者</span><div class="ex-ja"><span><ruby>睡眠<rt>すいみん</rt></ruby>が<ruby>足<rt>た</rt></ruby>りない、と<ruby>書<rt>か</rt></ruby>いて。<ruby>発熱<rt>はつねつ</rt></ruby>はない？</span></div><div class="ex-vi">Viết là ngủ chưa đủ. Có sốt không?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l01-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span><ruby>熱<rt>ねつ</rt></ruby>はありません。<ruby>飲酒<rt>いんしゅ</rt></ruby>もしていません。</span></div><div class="ex-vi">Em không sốt. Em cũng không uống rượu.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l01-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">運行管理者</span><div class="ex-ja"><span><ruby>呼気<rt>こき</rt></ruby>の<ruby>測定<rt>そくてい</rt></ruby>は<ruby>先<rt>さき</rt></ruby>にして。<ruby>免許証<rt>めんきょしょう</rt></ruby>も<ruby>見<rt>み</rt></ruby>せてね。</span></div><div class="ex-vi">Đo hơi thở trước. Bằng lái cũng đưa anh xem nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l01-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。アルコールチェッカーを<ruby>使<rt>つか</rt></ruby>ってから、<ruby>免許証<rt>めんきょしょう</rt></ruby>を<ruby>出<rt>だ</rt></ruby>します。</span></div><div class="ex-vi">Dạ. Em thổi máy đo nồng độ cồn rồi sẽ đưa bằng lái.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Vận tải ô tô · Bài 1 · N4</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

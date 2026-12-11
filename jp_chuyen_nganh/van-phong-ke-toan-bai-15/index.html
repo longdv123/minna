@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Không để dữ liệu cá nhân trên bàn</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">個人情報を机に残さない</span><h1>Không để dữ liệu cá nhân trên bàn</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Khóa màn hình khi rời chỗ ngồi, không mang dữ liệu ra ngoài, che số tài khoản và hủy bản in thừa.</p>
+<section id="words">
+<h2>Từ vựng <small>· 16 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l15-w01.webp" alt="dữ liệu cá nhân" loading="lazy"><div class="vtext"><div class="vja"><ruby>個人情報<rt>こじんじょうほう</rt></ruby></div><div class="ex-vi mean">dữ liệu cá nhân</div></div><button class="play" data-audio="audio/l15-w01.mp3" aria-label="Nghe 個人情報"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>お<ruby>客様<rt>きゃくさま</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>と<ruby>電話番号<rt>でんわばんごう</rt></ruby>は、<ruby>個人情報<rt>こじんじょうほう</rt></ruby>です。</span></div><div class="ex-vi">Tên và số điện thoại của khách là dữ liệu cá nhân.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w02.webp" alt="thông tin mật" loading="lazy"><div class="vtext"><div class="vja"><ruby>機密<rt>きみつ</rt></ruby></div><div class="ex-vi mean">thông tin mật</div></div><button class="play" data-audio="audio/l15-w02.mp3" aria-label="Nghe 機密"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Chỉ người có quyền mới được xem thông tin này.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>機密<rt>きみつ</rt></ruby>の<ruby>紙<rt>かみ</rt></ruby>は、<ruby>担当者<rt>たんとうしゃ</rt></ruby><ruby>以外<rt>いがい</rt></ruby>に<ruby>見<rt>み</rt></ruby>せないでください。</span></div><div class="ex-vi">Đừng cho ai ngoài người phụ trách xem tài liệu có thông tin mật.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w03.webp" alt="mật khẩu" loading="lazy"><div class="vtext"><div class="vja">パスワード</div><div class="ex-vi mean">mật khẩu</div></div><button class="play" data-audio="audio/l15-w03.mp3" aria-label="Nghe パスワード"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>パスワードを<ruby>紙<rt>かみ</rt></ruby>に<ruby>書<rt>か</rt></ruby>いて、<ruby>画面<rt>がめん</rt></ruby>に<ruby>貼<rt>は</rt></ruby>らないでください。</span></div><div class="ex-vi">Đừng viết mật khẩu ra giấy rồi dán lên màn hình.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w04.webp" alt="khóa màn hình" loading="lazy"><div class="vtext"><div class="vja"><ruby>画面ロック<rt>がめんロック</rt></ruby></div><div class="ex-vi mean">khóa màn hình</div></div><button class="play" data-audio="audio/l15-w04.mp3" aria-label="Nghe 画面ロック"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>席<rt>せき</rt></ruby>を<ruby>立<rt>た</rt></ruby>つ<ruby>前<rt>まえ</rt></ruby>に、<ruby>画面<rt>がめん</rt></ruby>ロックをしてください。</span></div><div class="ex-vi">Trước khi đứng dậy, hãy khóa màn hình.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w05.webp" alt="máy hủy giấy" loading="lazy"><div class="vtext"><div class="vja">シュレッダー</div><div class="ex-vi mean">máy hủy giấy</div></div><button class="play" data-audio="audio/l15-w05.mp3" aria-label="Nghe シュレッダー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>要<rt>い</rt></ruby>らなくなった<ruby>個人情報<rt>こじんじょうほう</rt></ruby>の<ruby>印刷物<rt>いんさつぶつ</rt></ruby>は、シュレッダーにかけてください。</span></div><div class="ex-vi">Bản in dữ liệu cá nhân không cần nữa thì hãy cho vào máy hủy giấy.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w06.webp" alt="cấm mang ra ngoài" loading="lazy"><div class="vtext"><div class="vja"><ruby>持ち出し禁止<rt>もちだしきんし</rt></ruby></div><div class="ex-vi mean">cấm mang ra ngoài</div></div><button class="play" data-audio="audio/l15-w06.mp3" aria-label="Nghe 持ち出し禁止"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>この<ruby>会社<rt>かいしゃ</rt></ruby>では、<ruby>個人情報<rt>こじんじょうほう</rt></ruby>を<ruby>入<rt>い</rt></ruby>れたUSBメモリは<ruby>持<rt>も</rt></ruby>ち<ruby>出<rt>だ</rt></ruby>し<ruby>禁止<rt>きんし</rt></ruby>です。</span></div><div class="ex-vi">Ở công ty này, cấm mang USB chứa dữ liệu cá nhân ra ngoài.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w07.webp" alt="quyền xem" loading="lazy"><div class="vtext"><div class="vja"><ruby>閲覧権限<rt>えつらんけんげん</rt></ruby></div><div class="ex-vi mean">quyền xem</div></div><button class="play" data-audio="audio/l15-w07.mp3" aria-label="Nghe 閲覧権限"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Không đưa mật khẩu của mình cho người không có quyền.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>閲覧権限<rt>えつらんけんげん</rt></ruby>がない<ruby>人<rt>ひと</rt></ruby>には、<ruby>共有<rt>きょうゆう</rt></ruby>フォルダを<ruby>開<rt>ひら</rt></ruby>かないでください。</span></div><div class="ex-vi">Đừng mở thư mục dùng chung cho người không có quyền xem.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w08.webp" alt="rời chỗ ngồi" loading="lazy"><div class="vtext"><div class="vja"><ruby>離席<rt>りせき</rt></ruby></div><div class="ex-vi mean">rời chỗ ngồi</div></div><button class="play" data-audio="audio/l15-w08.mp3" aria-label="Nghe 離席"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>離席<rt>りせき</rt></ruby>するときは、<ruby>画面<rt>がめん</rt></ruby>ロックをしてから<ruby>立<rt>た</rt></ruby>ってください。</span></div><div class="ex-vi">Khi rời chỗ ngồi, hãy khóa màn hình trước khi đứng dậy.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w09.webp" alt="nhìn trộm" loading="lazy"><div class="vtext"><div class="vja"><ruby>のぞき見<rt>のぞきみ</rt></ruby></div><div class="ex-vi mean">nhìn trộm</div></div><button class="play" data-audio="audio/l15-w09.mp3" aria-label="Nghe のぞき見"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>画面<rt>がめん</rt></ruby>をロックしないで<ruby>離席<rt>りせき</rt></ruby>すると、のぞき<ruby>見<rt>み</rt></ruby>されることがあります。</span></div><div class="ex-vi">Nếu rời chỗ ngồi mà không khóa màn hình, nội dung trên màn hình có thể bị nhìn trộm.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w10.webp" alt="dọn sạch bàn" loading="lazy"><div class="vtext"><div class="vja">クリアデスク</div><div class="ex-vi mean">dọn sạch bàn</div></div><button class="play" data-audio="audio/l15-w10.mp3" aria-label="Nghe クリアデスク"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Cất giấy tờ vào ngăn kéo hoặc tủ để mặt bàn không còn tài liệu.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>帰<rt>かえ</rt></ruby>る<ruby>前<rt>まえ</rt></ruby>にクリアデスクにして、<ruby>社外秘<rt>しゃがいひ</rt></ruby>の<ruby>紙<rt>かみ</rt></ruby>を<ruby>机<rt>つくえ</rt></ruby>に<ruby>残<rt>のこ</rt></ruby>さないでください。</span></div><div class="ex-vi">Trước khi về, hãy dọn sạch bàn và không để lại tài liệu cấm đưa ra ngoài công ty trên bàn.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w11.webp" alt="USB" loading="lazy"><div class="vtext"><div class="vja">USBメモリ</div><div class="ex-vi mean">USB</div></div><button class="play" data-audio="audio/l15-w11.mp3" aria-label="Nghe USBメモリ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>個人情報<rt>こじんじょうほう</rt></ruby>を、USBメモリに<ruby>入<rt>い</rt></ruby>れないでください。</span></div><div class="ex-vi">Đừng chép dữ liệu cá nhân của công ty vào USB.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w12.webp" alt="thư mục dùng chung" loading="lazy"><div class="vtext"><div class="vja"><ruby>共有フォルダ<rt>きょうゆうフォルダ</rt></ruby></div><div class="ex-vi mean">thư mục dùng chung</div></div><button class="play" data-audio="audio/l15-w12.mp3" aria-label="Nghe 共有フォルダ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>共有<rt>きょうゆう</rt></ruby>フォルダは、<ruby>閲覧権限<rt>えつらんけんげん</rt></ruby>がある<ruby>人<rt>ひと</rt></ruby>だけが<ruby>開<rt>ひら</rt></ruby>きます。</span></div><div class="ex-vi">Thư mục dùng chung chỉ người có quyền xem mới được mở.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w13.webp" alt="cấm đưa ra ngoài công ty" loading="lazy"><div class="vtext"><div class="vja"><ruby>社外秘<rt>しゃがいひ</rt></ruby></div><div class="ex-vi mean">cấm đưa ra ngoài công ty</div></div><button class="play" data-audio="audio/l15-w13.mp3" aria-label="Nghe 社外秘"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Tài liệu không được đưa ra ngoài nhưng người phụ trách trong công ty vẫn được xem.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>社外秘<rt>しゃがいひ</rt></ruby>の<ruby>紙<rt>かみ</rt></ruby>は、<ruby>会社<rt>かいしゃ</rt></ruby>の<ruby>外<rt>そと</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>に<ruby>渡<rt>わた</rt></ruby>さないでください。</span></div><div class="ex-vi">Đừng giao tài liệu cấm đưa ra ngoài công ty cho người ngoài công ty.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w14.webp" alt="che thông tin" loading="lazy"><div class="vtext"><div class="vja">マスキング</div><div class="ex-vi mean">che thông tin</div></div><button class="play" data-audio="audio/l15-w14.mp3" aria-label="Nghe マスキング"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Trong tình huống này, che một phần số tài khoản và giữ nguyên số tiền.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>金額<rt>きんがく</rt></ruby>だけを<ruby>確認<rt>かくにん</rt></ruby>する<ruby>人<rt>ひと</rt></ruby>に<ruby>渡<rt>わた</rt></ruby>すので、<ruby>口座番号<rt>こうざばんごう</rt></ruby>をマスキングしてください。</span></div><div class="ex-vi">Vì đưa cho người chỉ kiểm tra số tiền, hãy che số tài khoản.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w15.webp" alt="hủy bỏ" loading="lazy"><div class="vtext"><div class="vja"><ruby>廃棄<rt>はいき</rt></ruby></div><div class="ex-vi mean">hủy bỏ</div></div><button class="play" data-audio="audio/l15-w15.mp3" aria-label="Nghe 廃棄"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>余分<rt>よぶん</rt></ruby>な<ruby>印刷物<rt>いんさつぶつ</rt></ruby>は、<ruby>箱<rt>はこ</rt></ruby>へ<ruby>戻<rt>もど</rt></ruby>さないで<ruby>廃棄<rt>はいき</rt></ruby>してください。</span></div><div class="ex-vi">Hãy hủy bỏ bản in thừa và đừng bỏ lại vào thùng.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w16.webp" alt="bản in" loading="lazy"><div class="vtext"><div class="vja"><ruby>印刷物<rt>いんさつぶつ</rt></ruby></div><div class="ex-vi mean">bản in</div></div><button class="play" data-audio="audio/l15-w16.mp3" aria-label="Nghe 印刷物"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>出<rt>だ</rt></ruby>した<ruby>印刷物<rt>いんさつぶつ</rt></ruby>を、<ruby>人<rt>ひと</rt></ruby>の<ruby>通<rt>とお</rt></ruby>る<ruby>机<rt>つくえ</rt></ruby>に<ruby>置<rt>お</rt></ruby>いたままにしないでください。</span></div><div class="ex-vi">Đừng để bản in trên bàn ở nơi có người qua lại.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l15-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Buổi chiều ở bộ phận kế toán. Chị Nguyễn định rời chỗ ngồi sang phòng in. Trên bàn có bản in tên khách. Trưởng phòng đứng cạnh.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l15-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>課長<rt>かちょう</rt></ruby></span><div class="ex-ja"><span>グエンさん、<ruby>離席<rt>りせき</rt></ruby>する<ruby>前<rt>まえ</rt></ruby>に<ruby>画面<rt>がめん</rt></ruby>ロックをしてください。その<ruby>印刷物<rt>いんさつぶつ</rt></ruby>には<ruby>個人情報<rt>こじんじょうほう</rt></ruby>があります。</span></div><div class="ex-vi">Nguyễn này, trước khi rời chỗ ngồi, em hãy khóa màn hình. Bản in đó có dữ liệu cá nhân.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>お<ruby>客様<rt>きゃくさま</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>と<ruby>電話番号<rt>でんわばんごう</rt></ruby>です。<ruby>社外秘<rt>しゃがいひ</rt></ruby>の<ruby>紙<rt>かみ</rt></ruby>も<ruby>一枚<rt>いちまい</rt></ruby><ruby>混<rt>ま</rt></ruby>ざっています。</span></div><div class="ex-vi">Đây là tên và số điện thoại của khách. Có lẫn một tờ tài liệu cấm đưa ra ngoài công ty.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>課長<rt>かちょう</rt></ruby></span><div class="ex-ja"><span>その<ruby>紙<rt>かみ</rt></ruby>は<ruby>鍵<rt>かぎ</rt></ruby>のかかる<ruby>引<rt>ひ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>しにしまってね。<ruby>共有<rt>きょうゆう</rt></ruby>フォルダから<ruby>印刷<rt>いんさつ</rt></ruby>した<ruby>表<rt>ひょう</rt></ruby>も、<ruby>持<rt>も</rt></ruby>ち<ruby>出<rt>だ</rt></ruby>し<ruby>禁止<rt>きんし</rt></ruby>だよ。</span></div><div class="ex-vi">Em cất tờ đó vào ngăn kéo có khóa nhé. Bảng in từ thư mục dùng chung cũng bị cấm mang ra ngoài.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span><ruby>分<rt>わ</rt></ruby>かりました。<ruby>先輩<rt>せんぱい</rt></ruby>に<ruby>渡<rt>わた</rt></ruby>す<ruby>表<rt>ひょう</rt></ruby>には<ruby>口座番号<rt>こうざばんごう</rt></ruby>があります。<ruby>全部<rt>ぜんぶ</rt></ruby><ruby>見<rt>み</rt></ruby>せてもいいですか。</span></div><div class="ex-vi">Vâng. Bảng đưa cho người đi trước có số tài khoản. Em để hiện toàn bộ số được không anh?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>課長<rt>かちょう</rt></ruby></span><div class="ex-ja"><span><ruby>今回<rt>こんかい</rt></ruby>は<ruby>金額<rt>きんがく</rt></ruby>だけの<ruby>確認<rt>かくにん</rt></ruby>だから、<ruby>番号<rt>ばんごう</rt></ruby>はマスキングしてね。<ruby>余分<rt>よぶん</rt></ruby>な<ruby>印刷物<rt>いんさつぶつ</rt></ruby>はもう<ruby>使<rt>つか</rt></ruby>わないよ。</span></div><div class="ex-vi">Lần này chỉ kiểm tra số tiền nên em che số tài khoản nhé. Bản in thừa không dùng nữa đâu.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>では、<ruby>必要<rt>ひつよう</rt></ruby>な<ruby>一枚<rt>いちまい</rt></ruby>だけ<ruby>残<rt>のこ</rt></ruby>して、あとはシュレッダーで<ruby>廃棄<rt>はいき</rt></ruby>します。</span></div><div class="ex-vi">Vậy em giữ lại một tờ cần dùng và hủy những tờ còn lại bằng máy hủy giấy.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>課長<rt>かちょう</rt></ruby></span><div class="ex-ja"><span>うん。<ruby>残<rt>のこ</rt></ruby>した<ruby>一枚<rt>いちまい</rt></ruby>もしまってから、<ruby>印刷室<rt>いんさつしつ</rt></ruby>へ<ruby>行<rt>い</rt></ruby>ってね。</span></div><div class="ex-vi">Ừ. Em cất cả tờ giữ lại rồi hãy sang phòng in nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span><ruby>承知<rt>しょうち</rt></ruby>しました。<ruby>離席<rt>りせき</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>に<ruby>画面<rt>がめん</rt></ruby>ロックをして、<ruby>個人情報<rt>こじんじょうほう</rt></ruby>の<ruby>紙<rt>かみ</rt></ruby>はしまってから<ruby>出<rt>で</rt></ruby>ます。</span></div><div class="ex-vi">Vâng, em đã rõ. Trước khi rời chỗ ngồi, em sẽ khóa màn hình và cất giấy có dữ liệu cá nhân rồi mới đi.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Văn phòng và kế toán · Bài 15 · N4 VIP</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

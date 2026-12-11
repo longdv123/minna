@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Làm sạch gỉ rồi sơn</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">さびを落として塗る</span><h1>Làm sạch gỉ rồi sơn</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Cạo gỉ còn sót rồi báo tổ trưởng, che chỗ không sơn và nói rõ chỗ sơn chảy hoặc sót chưa sơn trước khi sơn lớp tiếp.</p>
+<section id="words">
+<h2>Từ vựng <small>· 16 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l15-w01.webp" alt="sơn" loading="lazy"><div class="vtext"><div class="vja"><ruby>塗装<rt>とそう</rt></ruby></div><div class="ex-vi mean">sơn</div></div><button class="play" data-audio="audio/l15-w01.mp3" aria-label="Nghe 塗装"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>このブロックの<ruby>塗装<rt>とそう</rt></ruby>は、マスキングのあとで<ruby>始<rt>はじ</rt></ruby>めてね。</span></div><div class="ex-vi">Hãy bắt đầu sơn khối này sau khi che chỗ không sơn nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w02.webp" alt="phun hạt làm sạch" loading="lazy"><div class="vtext"><div class="vja">ブラスト</div><div class="ex-vi mean">phun hạt làm sạch</div></div><button class="play" data-audio="audio/l15-w02.mp3" aria-label="Nghe ブラスト"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là việc phun hạt để làm sạch bề mặt thép.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>ブラストのあとでも、<ruby>角<rt>かど</rt></ruby>にさびが<ruby>残<rt>のこ</rt></ruby>っていたら<ruby>塗<rt>ぬ</rt></ruby>らないでね。</span></div><div class="ex-vi">Dù đã phun hạt làm sạch, góc còn gỉ thì đừng sơn nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w03.webp" alt="cạo gỉ" loading="lazy"><div class="vtext"><div class="vja"><ruby>さび落とし<rt>さびおとし</rt></ruby></div><div class="ex-vi mean">cạo gỉ</div></div><button class="play" data-audio="audio/l15-w03.mp3" aria-label="Nghe さび落とし"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là việc loại bỏ gỉ trên bề mặt thép.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>角<rt>かど</rt></ruby>に<ruby>残<rt>のこ</rt></ruby>ったさびは、プライマーの<ruby>前<rt>まえ</rt></ruby>にさび<ruby>落<rt>お</rt></ruby>としをしてね。</span></div><div class="ex-vi">Gỉ còn ở góc thì hãy cạo gỉ trước khi sơn lót nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w04.webp" alt="sơn lót" loading="lazy"><div class="vtext"><div class="vja">プライマー</div><div class="ex-vi mean">sơn lót</div></div><button class="play" data-audio="audio/l15-w04.mp3" aria-label="Nghe プライマー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>さびが<ruby>残<rt>のこ</rt></ruby>っている<ruby>面<rt>めん</rt></ruby>に、プライマーを<ruby>先<rt>さき</rt></ruby>に<ruby>塗<rt>ぬ</rt></ruby>らないでね。</span></div><div class="ex-vi">Mặt còn gỉ thì đừng sơn lót trước nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w05.webp" alt="độ dày lớp sơn" loading="lazy"><div class="vtext"><div class="vja"><ruby>膜厚<rt>まくあつ</rt></ruby></div><div class="ex-vi mean">độ dày lớp sơn</div></div><button class="play" data-audio="audio/l15-w05.mp3" aria-label="Nghe 膜厚"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là độ dày của lớp sơn bám trên bề mặt.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>膜厚<rt>まくあつ</rt></ruby>は<ruby>作業指示書<rt>さぎょうしじしょ</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>してね。</span></div><div class="ex-vi">Em kiểm tra độ dày lớp sơn trên phiếu giao việc nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w06.webp" alt="súng phun sơn" loading="lazy"><div class="vtext"><div class="vja">スプレー</div><div class="ex-vi mean">súng phun sơn</div></div><button class="play" data-audio="audio/l15-w06.mp3" aria-label="Nghe スプレー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>広<rt>ひろ</rt></ruby>い<ruby>面<rt>めん</rt></ruby>はスプレーを<ruby>動<rt>うご</rt></ruby>かし<ruby>続<rt>つづ</rt></ruby>けて、<ruby>同<rt>おな</rt></ruby>じ<ruby>所<rt>ところ</rt></ruby>で<ruby>止<rt>と</rt></ruby>めないでね。</span></div><div class="ex-vi">Ở mặt rộng, hãy di chuyển súng phun sơn liên tục và đừng dừng ở một chỗ nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w07.webp" alt="dung môi pha sơn" loading="lazy"><div class="vtext"><div class="vja">シンナー</div><div class="ex-vi mean">dung môi pha sơn</div></div><button class="play" data-audio="audio/l15-w07.mp3" aria-label="Nghe シンナー"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Dùng để pha loãng sơn theo chỉ dẫn.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>塗料<rt>とりょう</rt></ruby>が<ruby>硬<rt>かた</rt></ruby>くても、シンナーを<ruby>自分<rt>じぶん</rt></ruby>で<ruby>足<rt>た</rt></ruby>さないでね。</span></div><div class="ex-vi">Sơn đặc thì cũng đừng tự thêm dung môi pha sơn nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w08.webp" alt="che chỗ không sơn" loading="lazy"><div class="vtext"><div class="vja">マスキング</div><div class="ex-vi mean">che chỗ không sơn</div></div><button class="play" data-audio="audio/l15-w08.mp3" aria-label="Nghe マスキング"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>塗<rt>ぬ</rt></ruby>らない<ruby>印<rt>しるし</rt></ruby>の<ruby>場所<rt>ばしょ</rt></ruby>は、<ruby>先<rt>さき</rt></ruby>にマスキングしてね。</span></div><div class="ex-vi">Chỗ có dấu không được sơn thì hãy che trước nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w09.webp" alt="khô" loading="lazy"><div class="vtext"><div class="vja"><ruby>乾燥<rt>かんそう</rt></ruby></div><div class="ex-vi mean">khô</div></div><button class="play" data-audio="audio/l15-w09.mp3" aria-label="Nghe 乾燥"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>プライマーが<ruby>手<rt>て</rt></ruby>につくなら、まだ<ruby>乾燥<rt>かんそう</rt></ruby>していないから<ruby>次<rt>つぎ</rt></ruby>を<ruby>塗<rt>ぬ</rt></ruby>らないでね。</span></div><div class="ex-vi">Nếu sơn lót còn dính tay thì sơn chưa khô nên em đừng sơn lớp tiếp nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w10.webp" alt="sơn lớp tiếp" loading="lazy"><div class="vtext"><div class="vja"><ruby>塗り重ね<rt>ぬりかさね</rt></ruby></div><div class="ex-vi mean">sơn lớp tiếp</div></div><button class="play" data-audio="audio/l15-w10.mp3" aria-label="Nghe 塗り重ね"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>たれを<ruby>残<rt>のこ</rt></ruby>したまま、<ruby>塗<rt>ぬ</rt></ruby>り<ruby>重<rt>かさ</rt></ruby>ねに<ruby>入<rt>はい</rt></ruby>らないでね。</span></div><div class="ex-vi">Còn sơn chảy thì đừng bắt đầu sơn lớp tiếp nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w11.webp" alt="sơn chảy" loading="lazy"><div class="vtext"><div class="vja">たれ</div><div class="ex-vi mean">sơn chảy</div></div><button class="play" data-audio="audio/l15-w11.mp3" aria-label="Nghe たれ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là hiện tượng sơn chảy xuống thành vệt.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>たれを<ruby>見<rt>み</rt></ruby>たら、<ruby>拭<rt>ふ</rt></ruby>き<ruby>取<rt>と</rt></ruby>る<ruby>前<rt>まえ</rt></ruby>に<ruby>場所<rt>ばしょ</rt></ruby>を<ruby>言<rt>い</rt></ruby>ってね。</span></div><div class="ex-vi">Thấy sơn chảy thì nói rõ chỗ trước khi lau nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w12.webp" alt="chỗ sót chưa sơn" loading="lazy"><div class="vtext"><div class="vja"><ruby>塗り残し<rt>ぬりのこし</rt></ruby></div><div class="ex-vi mean">chỗ sót chưa sơn</div></div><button class="play" data-audio="audio/l15-w12.mp3" aria-label="Nghe 塗り残し"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>角<rt>かど</rt></ruby>の<ruby>塗<rt>ぬ</rt></ruby>り<ruby>残<rt>のこ</rt></ruby>しを<ruby>見<rt>み</rt></ruby>つけたら、<ruby>場所<rt>ばしょ</rt></ruby>を<ruby>教<rt>おし</rt></ruby>えてね。</span></div><div class="ex-vi">Nếu thấy góc còn chỗ sót chưa sơn thì em nói rõ vị trí nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w13.webp" alt="sơn (vật liệu)" loading="lazy"><div class="vtext"><div class="vja"><ruby>塗料<rt>とりょう</rt></ruby></div><div class="ex-vi mean">sơn (vật liệu)</div></div><button class="play" data-audio="audio/l15-w13.mp3" aria-label="Nghe 塗料"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>塗料<rt>とりょう</rt></ruby>の<ruby>缶<rt>かん</rt></ruby>は、<ruby>火気<rt>かき</rt></ruby>のそばに<ruby>置<rt>お</rt></ruby>かないでね。</span></div><div class="ex-vi">Đừng đặt thùng sơn cạnh nguồn lửa nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w14.webp" alt="chổi sơn" loading="lazy"><div class="vtext"><div class="vja">ハケ</div><div class="ex-vi mean">chổi sơn</div></div><button class="play" data-audio="audio/l15-w14.mp3" aria-label="Nghe ハケ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l15-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>スプレーが<ruby>届<rt>とど</rt></ruby>きにくい<ruby>角<rt>かど</rt></ruby>は、ハケで<ruby>塗<rt>ぬ</rt></ruby>ってね。</span></div><div class="ex-vi">Những góc mà súng phun sơn khó tới thì hãy dùng chổi sơn nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w15.webp" alt="sương sơn" loading="lazy"><div class="vtext"><div class="vja">ミスト</div><div class="ex-vi mean">sương sơn</div></div><button class="play" data-audio="audio/l15-w15.mp3" aria-label="Nghe ミスト"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là những hạt sơn nhỏ như sương bay trong không khí.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>スプレーのミストを、となりの<ruby>人<rt>ひと</rt></ruby>の<ruby>方<rt>ほう</rt></ruby>へ<ruby>向<rt>む</rt></ruby>けないでね。</span></div><div class="ex-vi">Đừng hướng sương sơn của súng phun về phía người bên cạnh nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l15-w16.webp" alt="xử lý bề mặt trước khi sơn" loading="lazy"><div class="vtext"><div class="vja"><ruby>素地処理<rt>そじしょり</rt></ruby></div><div class="ex-vi mean">xử lý bề mặt trước khi sơn</div></div><button class="play" data-audio="audio/l15-w16.mp3" aria-label="Nghe 素地処理"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Gồm các việc như phun hạt, cạo gỉ.</div><div class="vex"><button class="play sm" data-audio="audio/l15-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>素地処理<rt>そじしょり</rt></ruby>が<ruby>終<rt>お</rt></ruby>わる<ruby>前<rt>まえ</rt></ruby>に、<ruby>塗料<rt>とりょう</rt></ruby>の<ruby>缶<rt>かん</rt></ruby>を<ruby>開<rt>あ</rt></ruby>けないでね。</span></div><div class="ex-vi">Chưa xử lý xong bề mặt trước khi sơn thì đừng mở thùng sơn nhé.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l15-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Mặt thép vừa được phun hạt. Tổ trưởng giao chị Nguyễn che chỗ không sơn rồi sơn lót.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l15-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span>グエンさん、ブラストが<ruby>終<rt>お</rt></ruby>わったよ。<ruby>塗装<rt>とそう</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>に、<ruby>角<rt>かど</rt></ruby>を<ruby>見<rt>み</rt></ruby>て。</span></div><div class="ex-vi">Nguyễn ơi, phun hạt làm sạch xong rồi. Em kiểm tra góc trước khi sơn.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>少<rt>すこ</rt></ruby>しさびが<ruby>残<rt>のこ</rt></ruby>っています。<ruby>先<rt>さき</rt></ruby>にさび<ruby>落<rt>お</rt></ruby>としをします。</span></div><div class="ex-vi">Dạ. Vẫn còn một ít gỉ. Em sẽ cạo gỉ trước.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span><ruby>終<rt>お</rt></ruby>わったら<ruby>声<rt>こえ</rt></ruby>を<ruby>掛<rt>か</rt></ruby>けて。<ruby>塗<rt>ぬ</rt></ruby>らない<ruby>場所<rt>ばしょ</rt></ruby>はマスキングしてね。</span></div><div class="ex-vi">Xong thì gọi anh. Chỗ không sơn thì em che lại nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>わかりました。<ruby>狭<rt>せま</rt></ruby>い<ruby>角<rt>かど</rt></ruby>には<ruby>何<rt>なに</rt></ruby>を<ruby>使<rt>つか</rt></ruby>いますか。</span></div><div class="ex-vi">Em hiểu rồi. Góc hẹp thì dùng gì ạ?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span>ハケを<ruby>使<rt>つか</rt></ruby>って。<ruby>広<rt>ひろ</rt></ruby>い<ruby>面<rt>めん</rt></ruby>はスプレーで<ruby>塗<rt>ぬ</rt></ruby>ろう。</span></div><div class="ex-vi">Em dùng chổi sơn. Mặt rộng thì sơn bằng súng phun.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>プライマーはこの<ruby>缶<rt>かん</rt></ruby>ですね。<ruby>膜厚<rt>まくあつ</rt></ruby>はどこで<ruby>確認<rt>かくにん</rt></ruby>しますか。</span></div><div class="ex-vi">Sơn lót là thùng này phải không ạ? Em kiểm tra độ dày lớp sơn ở đâu ạ?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span><ruby>作業指示書<rt>さぎょうしじしょ</rt></ruby>を<ruby>見<rt>み</rt></ruby>て。シンナーは<ruby>自分<rt>じぶん</rt></ruby>で<ruby>足<rt>た</rt></ruby>さないでね。</span></div><div class="ex-vi">Em xem phiếu giao việc. Đừng tự thêm dung môi pha sơn nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l15-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>先<rt>さき</rt></ruby>にさびを<ruby>取<rt>と</rt></ruby>って、<ruby>塗<rt>ぬ</rt></ruby>る<ruby>準備<rt>じゅんび</rt></ruby>をします。</span></div><div class="ex-vi">Dạ. Em sẽ cạo gỉ trước rồi chuẩn bị sơn.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Đóng tàu · Bài 15 · N4 VIP</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

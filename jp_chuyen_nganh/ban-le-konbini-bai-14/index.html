@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Không tự bù tiền lệch trong két</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">過不足は自分で埋めない</span><h1>Không tự bù tiền lệch trong két</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Khi số tiền đếm được không khớp với số trên máy, dừng quầy tính tiền, đếm lại và báo cáo cửa hàng trưởng. Không bỏ tiền túi vào két.</p>
+<section id="words">
+<h2>Từ vựng <small>· 18 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l14-w01.webp" alt="thừa hoặc thiếu" loading="lazy"><div class="vtext"><div class="vja"><ruby>過不足<rt>かぶそく</rt></ruby></div><div class="ex-vi mean">thừa hoặc thiếu</div></div><button class="play" data-audio="audio/l14-w01.mp3" aria-label="Nghe 過不足"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>過<rt>か</rt></ruby><ruby>不<rt>ふ</rt></ruby><ruby>足<rt>そく</rt></ruby>が<ruby>出<rt>で</rt></ruby>たら、レジを<ruby>止<rt>と</rt></ruby>めて<ruby>数<rt>かぞ</rt></ruby>え<ruby>直<rt>なお</rt></ruby>してください。</span></div><div class="ex-vi">Khi có tiền thừa hoặc thiếu, hãy dừng quầy tính tiền và đếm lại.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w02.webp" alt="tiền lẻ trong két" loading="lazy"><div class="vtext"><div class="vja"><ruby>釣銭<rt>つりせん</rt></ruby></div><div class="ex-vi mean">tiền lẻ trong két</div></div><button class="play" data-audio="audio/l14-w02.mp3" aria-label="Nghe 釣銭"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Tiền để sẵn trong ngăn kéo, khác tiền thối đưa khách.</div><div class="vex"><button class="play sm" data-audio="audio/l14-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>釣<rt>つり</rt></ruby><ruby>銭<rt>せん</rt></ruby>が<ruby>少<rt>すく</rt></ruby>なくなったら、<ruby>店<rt>てん</rt></ruby><ruby>長<rt>ちょう</rt></ruby>に<ruby>両<rt>りょう</rt></ruby><ruby>替<rt>が</rt></ruby>えを<ruby>頼<rt>たの</rt></ruby>んでください。</span></div><div class="ex-vi">Khi tiền lẻ trong két ít đi, hãy nhờ cửa hàng trưởng đổi tiền.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w03.webp" alt="ngăn kéo tiền" loading="lazy"><div class="vtext"><div class="vja">ドロア</div><div class="ex-vi mean">ngăn kéo tiền</div></div><button class="play" data-audio="audio/l14-w03.mp3" aria-label="Nghe ドロア"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Có quầy gọi ngăn này là «ドロワー».</div><div class="vex"><button class="play sm" data-audio="audio/l14-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>ドロアは、<ruby>数<rt>かぞ</rt></ruby>え<ruby>直<rt>なお</rt></ruby>しが<ruby>終<rt>お</rt></ruby>わるまで<ruby>閉<rt>し</rt></ruby>めないでください。</span></div><div class="ex-vi">Đừng đóng ngăn kéo tiền cho đến khi đếm lại xong.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w04.webp" alt="loại tiền" loading="lazy"><div class="vtext"><div class="vja"><ruby>金種<rt>きんしゅ</rt></ruby></div><div class="ex-vi mean">loại tiền</div></div><button class="play" data-audio="audio/l14-w04.mp3" aria-label="Nghe 金種"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>金<rt>きん</rt></ruby><ruby>種<rt>しゅ</rt></ruby>を<ruby>分<rt>わ</rt></ruby>けてから、<ruby>合計<rt>ごうけい</rt></ruby>を<ruby>出<rt>だ</rt></ruby>してください。</span></div><div class="ex-vi">Hãy tách tiền theo từng loại rồi tính tổng.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w05.webp" alt="tờ một vạn yên" loading="lazy"><div class="vtext"><div class="vja"><ruby>一万円札<rt>いちまんえんさつ</rt></ruby></div><div class="ex-vi mean">tờ một vạn yên</div></div><button class="play" data-audio="audio/l14-w05.mp3" aria-label="Nghe 一万円札"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>一<rt>いち</rt></ruby><ruby>万<rt>まん</rt></ruby><ruby>円<rt>えん</rt></ruby><ruby>札<rt>さつ</rt></ruby>が<ruby>何<rt>なん</rt></ruby><ruby>枚<rt>まい</rt></ruby>か、<ruby>先<rt>さき</rt></ruby>に<ruby>数<rt>かぞ</rt></ruby>えてください。</span></div><div class="ex-vi">Hãy đếm trước có bao nhiêu tờ một vạn yên.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w06.webp" alt="tờ một nghìn yên" loading="lazy"><div class="vtext"><div class="vja"><ruby>千円札<rt>せんえんさつ</rt></ruby></div><div class="ex-vi mean">tờ một nghìn yên</div></div><button class="play" data-audio="audio/l14-w06.mp3" aria-label="Nghe 千円札"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>千<rt>せん</rt></ruby><ruby>円<rt>えん</rt></ruby><ruby>札<rt>さつ</rt></ruby>は、<ruby>向<rt>む</rt></ruby>きを<ruby>揃<rt>そろ</rt></ruby>えて<ruby>数<rt>かぞ</rt></ruby>えてください。</span></div><div class="ex-vi">Hãy xếp tờ một nghìn yên cùng chiều rồi đếm.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w07.webp" alt="tờ năm nghìn yên" loading="lazy"><div class="vtext"><div class="vja"><ruby>五千円札<rt>ごせんえんさつ</rt></ruby></div><div class="ex-vi mean">tờ năm nghìn yên</div></div><button class="play" data-audio="audio/l14-w07.mp3" aria-label="Nghe 五千円札"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>五<rt>ご</rt></ruby><ruby>千<rt>せん</rt></ruby><ruby>円<rt>えん</rt></ruby><ruby>札<rt>さつ</rt></ruby>を<ruby>千<rt>せん</rt></ruby><ruby>円<rt>えん</rt></ruby><ruby>札<rt>さつ</rt></ruby>の<ruby>中<rt>なか</rt></ruby>に<ruby>入<rt>い</rt></ruby>れないでください。</span></div><div class="ex-vi">Đừng để tờ năm nghìn yên lẫn vào chỗ tờ một nghìn yên.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w08.webp" alt="tính" loading="lazy"><div class="vtext"><div class="vja"><ruby>計算<rt>けいさん</rt></ruby></div><div class="ex-vi mean">tính</div></div><button class="play" data-audio="audio/l14-w08.mp3" aria-label="Nghe 計算"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>数<rt>かぞ</rt></ruby>えたあとに、もう<ruby>一<rt>いち</rt></ruby><ruby>度<rt>ど</rt></ruby><ruby>計<rt>けい</rt></ruby><ruby>算<rt>さん</rt></ruby>してください。</span></div><div class="ex-vi">Sau khi đếm, hãy tính thêm một lần nữa.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w09.webp" alt="số tiền chênh lệch" loading="lazy"><div class="vtext"><div class="vja"><ruby>差額<rt>さがく</rt></ruby></div><div class="ex-vi mean">số tiền chênh lệch</div></div><button class="play" data-audio="audio/l14-w09.mp3" aria-label="Nghe 差額"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>差<rt>さ</rt></ruby><ruby>額<rt>がく</rt></ruby>が<ruby>出<rt>で</rt></ruby>たら、<ruby>金<rt>きん</rt></ruby><ruby>額<rt>がく</rt></ruby>をメモして<ruby>店<rt>てん</rt></ruby><ruby>長<rt>ちょう</rt></ruby>に<ruby>報<rt>ほう</rt></ruby><ruby>告<rt>こく</rt></ruby>してください。</span></div><div class="ex-vi">Khi có chênh lệch, hãy ghi chú số tiền rồi báo cáo cửa hàng trưởng.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w10.webp" alt="báo cáo" loading="lazy"><div class="vtext"><div class="vja"><ruby>報告<rt>ほうこく</rt></ruby></div><div class="ex-vi mean">báo cáo</div></div><button class="play" data-audio="audio/l14-w10.mp3" aria-label="Nghe 報告"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>過<rt>か</rt></ruby><ruby>不<rt>ふ</rt></ruby><ruby>足<rt>そく</rt></ruby>の<ruby>報<rt>ほう</rt></ruby><ruby>告<rt>こく</rt></ruby>は、<ruby>気<rt>き</rt></ruby>づいたときに<ruby>店<rt>てん</rt></ruby><ruby>長<rt>ちょう</rt></ruby>にしてください。</span></div><div class="ex-vi">Hãy báo cáo cửa hàng trưởng ngay khi phát hiện tiền thừa hoặc thiếu.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w11.webp" alt="ứng tiền, trả thay" loading="lazy"><div class="vtext"><div class="vja"><ruby>立て替え<rt>たてかえ</rt></ruby></div><div class="ex-vi mean">ứng tiền, trả thay</div></div><button class="play" data-audio="audio/l14-w11.mp3" aria-label="Nghe 立て替え"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là tạm bỏ tiền của mình ra trả thay cho người khác.</div><div class="vex"><button class="play sm" data-audio="audio/l14-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>足<rt>た</rt></ruby>りない<ruby>分<rt>ぶん</rt></ruby>を、<ruby>自分<rt>じぶん</rt></ruby>のお<ruby>金<rt>かね</rt></ruby>で<ruby>立<rt>た</rt></ruby>て<ruby>替<rt>か</rt></ruby>えないでください。</span></div><div class="ex-vi">Phần thiếu thì đừng ứng tiền của mình để bù.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w12.webp" alt="đếm lại" loading="lazy"><div class="vtext"><div class="vja"><ruby>数え直し<rt>かぞえなおし</rt></ruby></div><div class="ex-vi mean">đếm lại</div></div><button class="play" data-audio="audio/l14-w12.mp3" aria-label="Nghe 数え直し"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>一<rt>いち</rt></ruby><ruby>回<rt>かい</rt></ruby>で<ruby>合<rt>あ</rt></ruby>わなければ、<ruby>金<rt>きん</rt></ruby><ruby>種<rt>しゅ</rt></ruby>を<ruby>分<rt>わ</rt></ruby>けて<ruby>数<rt>かぞ</rt></ruby>え<ruby>直<rt>なお</rt></ruby>してください。</span></div><div class="ex-vi">Nếu đếm lần đầu không khớp thì hãy tách tiền theo từng loại và đếm lại.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w13.webp" alt="tiền giả" loading="lazy"><div class="vtext"><div class="vja"><ruby>偽札<rt>にせさつ</rt></ruby></div><div class="ex-vi mean">tiền giả</div></div><button class="play" data-audio="audio/l14-w13.mp3" aria-label="Nghe 偽札"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Đừng cho vào ngăn kéo và đừng đưa cho khách sau.</div><div class="vex"><button class="play sm" data-audio="audio/l14-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>偽<rt>にせ</rt></ruby><ruby>札<rt>さつ</rt></ruby>かもしれない<ruby>札<rt>さつ</rt></ruby>は、ドロアに<ruby>入<rt>い</rt></ruby>れずに<ruby>店<rt>てん</rt></ruby><ruby>長<rt>ちょう</rt></ruby>を<ruby>呼<rt>よ</rt></ruby>んでください。</span></div><div class="ex-vi">Tờ có thể là tiền giả thì đừng cho vào ngăn kéo tiền và hãy gọi cửa hàng trưởng.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w14.webp" alt="đổi tiền" loading="lazy"><div class="vtext"><div class="vja"><ruby>両替<rt>りょうがえ</rt></ruby></div><div class="ex-vi mean">đổi tiền</div></div><button class="play" data-audio="audio/l14-w14.mp3" aria-label="Nghe 両替"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>両<rt>りょう</rt></ruby><ruby>替<rt>が</rt></ruby>えをしたら、<ruby>金<rt>きん</rt></ruby><ruby>種<rt>しゅ</rt></ruby>が<ruby>変<rt>か</rt></ruby>わったことをメモしてください。</span></div><div class="ex-vi">Sau khi đổi tiền, hãy ghi chú việc thay đổi loại tiền.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w15.webp" alt="két sắt" loading="lazy"><div class="vtext"><div class="vja"><ruby>金庫<rt>きんこ</rt></ruby></div><div class="ex-vi mean">két sắt</div></div><button class="play" data-audio="audio/l14-w15.mp3" aria-label="Nghe 金庫"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>差<rt>さ</rt></ruby><ruby>額<rt>がく</rt></ruby>を<ruby>合<rt>あ</rt></ruby>わせるために、<ruby>金<rt>きん</rt></ruby><ruby>庫<rt>こ</rt></ruby>から<ruby>札<rt>さつ</rt></ruby>を<ruby>出<rt>だ</rt></ruby>さないでください。</span></div><div class="ex-vi">Đừng lấy tờ tiền trong két sắt ra để bù số tiền chênh lệch.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w16.webp" alt="chốt két" loading="lazy"><div class="vtext"><div class="vja"><ruby>レジ締め<rt>レジじめ</rt></ruby></div><div class="ex-vi mean">chốt két</div></div><button class="play" data-audio="audio/l14-w16.mp3" aria-label="Nghe レジ締め"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>レジ<ruby>締<rt>じ</rt></ruby>めは、<ruby>数<rt>かぞ</rt></ruby>え<ruby>直<rt>なお</rt></ruby>しが<ruby>終<rt>お</rt></ruby>わってから<ruby>始<rt>はじ</rt></ruby>めてください。</span></div><div class="ex-vi">Hãy bắt đầu chốt két sau khi đếm lại xong.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w17.webp" alt="khớp" loading="lazy"><div class="vtext"><div class="vja"><ruby>一致<rt>いっち</rt></ruby></div><div class="ex-vi mean">khớp</div></div><button class="play" data-audio="audio/l14-w17.mp3" aria-label="Nghe 一致"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l14-e17.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>数<rt>かぞ</rt></ruby>えた<ruby>金額<rt>きんがく</rt></ruby>がレジの<ruby>表示<rt>ひょうじ</rt></ruby>と<ruby>一致<rt>いっち</rt></ruby>しているか、<ruby>確認<rt>かくにん</rt></ruby>してください。</span></div><div class="ex-vi">Hãy kiểm tra số tiền đếm được có khớp với số hiển thị trên quầy tính tiền không.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l14-w18.webp" alt="chốt két giữa ca" loading="lazy"><div class="vtext"><div class="vja"><ruby>中締め<rt>なかじめ</rt></ruby></div><div class="ex-vi mean">chốt két giữa ca</div></div><button class="play" data-audio="audio/l14-w18.mp3" aria-label="Nghe 中締め"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Chốt giữa ca, không đợi lúc đóng cửa.</div><div class="vex"><button class="play sm" data-audio="audio/l14-e18.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>中<rt>なか</rt></ruby><ruby>締<rt>じ</rt></ruby>めでも、レジ<ruby>締<rt>じ</rt></ruby>めと<ruby>同<rt>おな</rt></ruby>じように<ruby>金<rt>きん</rt></ruby><ruby>種<rt>しゅ</rt></ruby>を<ruby>数<rt>かぞ</rt></ruby>えてください。</span></div><div class="ex-vi">Khi chốt két giữa ca, hãy đếm tiền theo từng loại như lúc chốt két.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l14-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Chị Nguyễn ở quầy tính tiền. Giữa ca, số tiền trên máy và số tiền vừa đếm không khớp. Ngăn kéo tiền đang mở. Cửa hàng trưởng đứng cạnh quầy.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l14-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>店長<rt>てんちょう</rt></ruby></span><div class="ex-ja"><span><ruby>中締<rt>なかじ</rt></ruby>めで<ruby>金額<rt>きんがく</rt></ruby>が<ruby>合<rt>あ</rt></ruby>わなかったね。このレジを<ruby>止<rt>と</rt></ruby>めて、もう<ruby>一度<rt>いちど</rt></ruby><ruby>数<rt>かぞ</rt></ruby>えよう。</span></div><div class="ex-vi">Lúc chốt két giữa ca, số tiền không khớp nhỉ. Em dừng quầy này rồi cùng đếm lại nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l14-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。お<ruby>札<rt>さつ</rt></ruby>を<ruby>種類<rt>しゅるい</rt></ruby>ごとに<ruby>分<rt>わ</rt></ruby>けました。<ruby>硬貨<rt>こうか</rt></ruby>も<ruby>数<rt>かぞ</rt></ruby>えます。</span></div><div class="ex-vi">Vâng. Em đã tách tiền giấy theo từng loại. Em đếm cả tiền xu.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l14-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>店長<rt>てんちょう</rt></ruby></span><div class="ex-ja"><span><ruby>数<rt>かぞ</rt></ruby>え<ruby>終<rt>お</rt></ruby>わったら、<ruby>合計<rt>ごうけい</rt></ruby>を<ruby>出<rt>だ</rt></ruby>してね。レジの<ruby>表示<rt>ひょうじ</rt></ruby>と<ruby>比<rt>くら</rt></ruby>べてみよう。</span></div><div class="ex-vi">Đếm xong thì em tính tổng nhé. Cùng so với số hiển thị trên quầy tính tiền.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l14-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span><ruby>計算<rt>けいさん</rt></ruby>し<ruby>直<rt>なお</rt></ruby>しても、500<ruby>円<rt>えん</rt></ruby><ruby>足<rt>た</rt></ruby>りません。<ruby>差額<rt>さがく</rt></ruby>はこの<ruby>紙<rt>かみ</rt></ruby>に<ruby>書<rt>か</rt></ruby>きますか。</span></div><div class="ex-vi">Em tính lại vẫn thiếu 500 yên. Em ghi số tiền chênh lệch vào giấy này phải không anh?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l14-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>店長<rt>てんちょう</rt></ruby></span><div class="ex-ja"><span>うん。わたしも<ruby>確認<rt>かくにん</rt></ruby>するよ。<ruby>自分<rt>じぶん</rt></ruby>のお<ruby>金<rt>かね</rt></ruby>や<ruby>金庫<rt>きんこ</rt></ruby>のお<ruby>金<rt>かね</rt></ruby>で<ruby>埋<rt>う</rt></ruby>めないでね。</span></div><div class="ex-vi">Ừ. Anh cũng sẽ kiểm tra. Em đừng dùng tiền của mình hoặc tiền trong két sắt để bù nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l14-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>わかりました。それから、この<ruby>千円札<rt>せんえんさつ</rt></ruby>は、ほかのお<ruby>札<rt>さつ</rt></ruby>と<ruby>紙<rt>かみ</rt></ruby>の<ruby>感<rt>かん</rt></ruby>じが<ruby>違<rt>ちが</rt></ruby>います。</span></div><div class="ex-vi">Vâng. Ngoài ra, tờ một nghìn yên này sờ vào có cảm giác khác các tờ còn lại.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l14-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>店長<rt>てんちょう</rt></ruby></span><div class="ex-ja"><span><ruby>偽札<rt>にせさつ</rt></ruby>かもしれないね。ドロアには<ruby>戻<rt>もど</rt></ruby>さないで。わたしが<ruby>預<rt>あず</rt></ruby>かるよ。</span></div><div class="ex-vi">Có thể là tiền giả nhỉ. Em đừng bỏ lại vào ngăn kéo tiền. Anh giữ tờ này.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l14-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい、こちらです。お<ruby>待<rt>ま</rt></ruby>ちのお<ruby>客<rt>きゃく</rt></ruby><ruby>様<rt>さま</rt></ruby>は、<ruby>隣<rt>となり</rt></ruby>のレジへご<ruby>案内<rt>あんない</rt></ruby>します。</span></div><div class="ex-vi">Vâng, đây ạ. Em sẽ dẫn khách đang chờ sang quầy tính tiền bên cạnh.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Bán lẻ · Bài 14 · N4 VIP</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

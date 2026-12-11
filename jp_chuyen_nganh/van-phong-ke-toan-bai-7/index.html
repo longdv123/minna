@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nhập số và đọc đối chiếu</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">数字を入力して読み合わせる</span><h1>Nhập số và đọc đối chiếu</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Nhập số từ nguồn dữ liệu vào Excel, đọc đối chiếu từng dòng và lưu bản sao mà không ghi đè tệp gốc.</p>
+<section id="words">
+<h2>Từ vựng <small>· 18 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l07-w01.webp" alt="nhập liệu" loading="lazy"><div class="vtext"><div class="vja"><ruby>入力<rt>にゅうりょく</rt></ruby></div><div class="ex-vi mean">nhập liệu</div></div><button class="play" data-audio="audio/l07-w01.mp3" aria-label="Nghe 入力"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l07-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>数値<rt>すうち</rt></ruby>の<ruby>入力<rt>にゅうりょく</rt></ruby>は、<ruby>一行<rt>いちぎょう</rt></ruby>ずつしてください。</span></div><div class="ex-vi">Hãy nhập các con số từng dòng một.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w02.webp" alt="chép lại" loading="lazy"><div class="vtext"><div class="vja"><ruby>転記<rt>てんき</rt></ruby></div><div class="ex-vi mean">chép lại</div></div><button class="play" data-audio="audio/l07-w02.mp3" aria-label="Nghe 転記"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l07-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>紙<rt>かみ</rt></ruby>の<ruby>数値<rt>すうち</rt></ruby>を、エクセルへ<ruby>転記<rt>てんき</rt></ruby>してください。</span></div><div class="ex-vi">Hãy chép lại con số trên giấy vào Excel.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w03.webp" alt="kiểm tra hai lần" loading="lazy"><div class="vtext"><div class="vja">ダブルチェック</div><div class="ex-vi mean">kiểm tra hai lần</div></div><button class="play" data-audio="audio/l07-w03.mp3" aria-label="Nghe ダブルチェック"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Kiểm tra lần đầu rồi kiểm tra lại thêm một lần.</div><div class="vex"><button class="play sm" data-audio="audio/l07-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>保存<rt>ほぞん</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>に、ダブルチェックをしてください。</span></div><div class="ex-vi">Hãy kiểm tra hai lần trước khi lưu.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w04.webp" alt="hàng chữ số" loading="lazy"><div class="vtext"><div class="vja"><ruby>桁<rt>けた</rt></ruby></div><div class="ex-vi mean">hàng chữ số</div></div><button class="play" data-audio="audio/l07-w04.mp3" aria-label="Nghe 桁"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là hàng đơn vị, hàng chục hoặc số chữ số của một số.</div><div class="vex"><button class="play sm" data-audio="audio/l07-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>1500を15000と<ruby>入<rt>い</rt></ruby>れると、<ruby>桁<rt>けた</rt></ruby>が<ruby>一<rt>ひと</rt></ruby>つ<ruby>増<rt>ふ</rt></ruby>えます。</span></div><div class="ex-vi">Nếu nhập 1500 thành 15000 thì số có thêm một chữ số.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w05.webp" alt="ô trong bảng" loading="lazy"><div class="vtext"><div class="vja">セル</div><div class="ex-vi mean">ô trong bảng</div></div><button class="play" data-audio="audio/l07-w05.mp3" aria-label="Nghe セル"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l07-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>このセルには、まだ<ruby>数値<rt>すうち</rt></ruby>が<ruby>入<rt>はい</rt></ruby>っていません。</span></div><div class="ex-vi">Ô này vẫn chưa có con số.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w06.webp" alt="Excel" loading="lazy"><div class="vtext"><div class="vja">エクセル</div><div class="ex-vi mean">Excel</div></div><button class="play" data-audio="audio/l07-w06.mp3" aria-label="Nghe エクセル"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l07-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>エクセルはコピーのほうを<ruby>使<rt>つか</rt></ruby>ってください。</span></div><div class="ex-vi">Hãy dùng bản sao của tệp Excel.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w07.webp" alt="lưu, lưu giữ" loading="lazy"><div class="vtext"><div class="vja"><ruby>保存<rt>ほぞん</rt></ruby></div><div class="ex-vi mean">lưu, lưu giữ</div></div><button class="play" data-audio="audio/l07-w07.mp3" aria-label="Nghe 保存"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l07-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>直<rt>なお</rt></ruby>したコピーだけ、<ruby>保存<rt>ほぞん</rt></ruby>してください。</span></div><div class="ex-vi">Chỉ lưu bản sao đã sửa.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w08.webp" alt="ghi đè" loading="lazy"><div class="vtext"><div class="vja"><ruby>上書き<rt>うわがき</rt></ruby></div><div class="ex-vi mean">ghi đè</div></div><button class="play" data-audio="audio/l07-w08.mp3" aria-label="Nghe 上書き"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Lưu dữ liệu mới thay cho dữ liệu cũ trong cùng một tệp.</div><div class="vex"><button class="play sm" data-audio="audio/l07-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>元<rt>もと</rt></ruby>のファイルは、<ruby>上書<rt>うわが</rt></ruby>きしないでください。</span></div><div class="ex-vi">Đừng ghi đè tệp gốc.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w09.webp" alt="nguồn dữ liệu" loading="lazy"><div class="vtext"><div class="vja"><ruby>入力元<rt>にゅうりょくもと</rt></ruby></div><div class="ex-vi mean">nguồn dữ liệu</div></div><button class="play" data-audio="audio/l07-w09.mp3" aria-label="Nghe 入力元"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Tài liệu cung cấp dữ liệu để nhập.</div><div class="vex"><button class="play sm" data-audio="audio/l07-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>入力元<rt>にゅうりょくもと</rt></ruby>の<ruby>紙<rt>かみ</rt></ruby>と、セルの<ruby>数値<rt>すうち</rt></ruby>を<ruby>見<rt>み</rt></ruby>くらべてください。</span></div><div class="ex-vi">Hãy đối chiếu tờ nguồn dữ liệu với con số trong ô.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w10.webp" alt="nhập sai" loading="lazy"><div class="vtext"><div class="vja"><ruby>誤入力<rt>ごにゅうりょく</rt></ruby></div><div class="ex-vi mean">nhập sai</div></div><button class="play" data-audio="audio/l07-w10.mp3" aria-label="Nghe 誤入力"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l07-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>誤入力<rt>ごにゅうりょく</rt></ruby>に<ruby>気<rt>き</rt></ruby>づいたら、その<ruby>行<rt>ぎょう</rt></ruby>で<ruby>止<rt>と</rt></ruby>まってください。</span></div><div class="ex-vi">Khi nhận ra nhập sai, hãy dừng ở dòng đó.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w11.webp" alt="đọc đối chiếu" loading="lazy"><div class="vtext"><div class="vja"><ruby>読み合わせ<rt>よみあわせ</rt></ruby></div><div class="ex-vi mean">đọc đối chiếu</div></div><button class="play" data-audio="audio/l07-w11.mp3" aria-label="Nghe 読み合わせ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Hai người đọc thành tiếng từng dòng.</div><div class="vex"><button class="play sm" data-audio="audio/l07-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>行<rt>ぎょう</rt></ruby>を<ruby>声<rt>こえ</rt></ruby>に<ruby>出<rt>だ</rt></ruby>して、<ruby>読<rt>よ</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせをしてください。</span></div><div class="ex-vi">Hãy đọc đối chiếu từng dòng thành tiếng.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w12.webp" alt="con số" loading="lazy"><div class="vtext"><div class="vja"><ruby>数値<rt>すうち</rt></ruby></div><div class="ex-vi mean">con số</div></div><button class="play" data-audio="audio/l07-w12.mp3" aria-label="Nghe 数値"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l07-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>数値<rt>すうち</rt></ruby>は、<ruby>入力元<rt>にゅうりょくもと</rt></ruby>の<ruby>紙<rt>かみ</rt></ruby>のとおりに<ruby>書<rt>か</rt></ruby>いてください。</span></div><div class="ex-vi">Hãy ghi con số đúng với tờ nguồn dữ liệu.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w13.webp" alt="dòng" loading="lazy"><div class="vtext"><div class="vja"><ruby>行<rt>ぎょう</rt></ruby></div><div class="ex-vi mean">dòng</div></div><button class="play" data-audio="audio/l07-w13.mp3" aria-label="Nghe 行"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Trong bảng tính là hàng ngang, đọc ぎょう.</div><div class="vex"><button class="play sm" data-audio="audio/l07-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>三行目<rt>さんぎょうめ</rt></ruby>の<ruby>数値<rt>すうち</rt></ruby>を、<ruby>声<rt>こえ</rt></ruby>に<ruby>出<rt>だ</rt></ruby>して<ruby>読<rt>よ</rt></ruby>んでください。</span></div><div class="ex-vi">Hãy đọc thành tiếng con số ở dòng thứ ba.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w14.webp" alt="cột" loading="lazy"><div class="vtext"><div class="vja"><ruby>列<rt>れつ</rt></ruby></div><div class="ex-vi mean">cột</div></div><button class="play" data-audio="audio/l07-w14.mp3" aria-label="Nghe 列"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Hàng dọc trong bảng tính.</div><div class="vex"><button class="play sm" data-audio="audio/l07-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>金額<rt>きんがく</rt></ruby>の<ruby>列<rt>れつ</rt></ruby>を、<ruby>上<rt>うえ</rt></ruby>から<ruby>見<rt>み</rt></ruby>てください。</span></div><div class="ex-vi">Hãy xem cột số tiền từ trên xuống.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w15.webp" alt="dán" loading="lazy"><div class="vtext"><div class="vja"><ruby>貼り付け<rt>はりつけ</rt></ruby></div><div class="ex-vi mean">dán</div></div><button class="play" data-audio="audio/l07-w15.mp3" aria-label="Nghe 貼り付け"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Đưa nội dung vừa sao chép hoặc cắt vào vị trí được chọn.</div><div class="vex"><button class="play sm" data-audio="audio/l07-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>貼<rt>は</rt></ruby>り<ruby>付<rt>つ</rt></ruby>けは、コピーのエクセルにしてください。</span></div><div class="ex-vi">Hãy dán vào bản sao của tệp Excel.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w16.webp" alt="tệp" loading="lazy"><div class="vtext"><div class="vja">ファイル</div><div class="ex-vi mean">tệp</div></div><button class="play" data-audio="audio/l07-w16.mp3" aria-label="Nghe ファイル"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l07-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>元<rt>もと</rt></ruby>のファイルは、<ruby>開<rt>ひら</rt></ruby>かないでください。</span></div><div class="ex-vi">Đừng mở tệp gốc.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w17.webp" alt="thư mục" loading="lazy"><div class="vtext"><div class="vja">フォルダ</div><div class="ex-vi mean">thư mục</div></div><button class="play" data-audio="audio/l07-w17.mp3" aria-label="Nghe フォルダ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l07-e17.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>バックアップは、<ruby>別<rt>べつ</rt></ruby>のフォルダに<ruby>入<rt>い</rt></ruby>れてください。</span></div><div class="ex-vi">Hãy để bản sao lưu vào thư mục khác.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l07-w18.webp" alt="bản sao lưu" loading="lazy"><div class="vtext"><div class="vja">バックアップ</div><div class="ex-vi mean">bản sao lưu</div></div><button class="play" data-audio="audio/l07-w18.mp3" aria-label="Nghe バックアップ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l07-e18.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>入力<rt>にゅうりょく</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>に、バックアップを<ruby>保存<rt>ほぞん</rt></ruby>してください。</span></div><div class="ex-vi">Hãy lưu bản sao lưu trước khi nhập liệu.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l07-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Buổi chiều ở bộ phận kế toán. Chị Nguyễn mở Excel. Người đi trước cầm tờ nguồn dữ liệu.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l07-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>先輩<rt>せんぱい</rt></ruby></span><div class="ex-ja"><span>この<ruby>紙<rt>かみ</rt></ruby>の<ruby>数値<rt>すうち</rt></ruby>をエクセルに<ruby>入<rt>い</rt></ruby>れてね。<ruby>元<rt>もと</rt></ruby>のファイルは<ruby>残<rt>のこ</rt></ruby>しておいて。</span></div><div class="ex-vi">Em nhập con số trên giấy này vào Excel nhé. Giữ lại tệp gốc.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l07-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。バックアップを<ruby>別<rt>べつ</rt></ruby>のフォルダに<ruby>置<rt>お</rt></ruby>いて、<ruby>作業用<rt>さぎょうよう</rt></ruby>のコピーを<ruby>作<rt>つく</rt></ruby>ります。</span></div><div class="ex-vi">Dạ. Em sẽ để bản sao lưu vào thư mục khác rồi tạo bản sao để làm việc.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l07-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>先輩<rt>せんぱい</rt></ruby></span><div class="ex-ja"><span><ruby>一行<rt>いちぎょう</rt></ruby>ずつ<ruby>進<rt>すす</rt></ruby>めてね。<ruby>紙<rt>かみ</rt></ruby>と<ruby>違<rt>ちが</rt></ruby>うところは、<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>確<rt>たし</rt></ruby>かめよう。</span></div><div class="ex-vi">Em làm từng dòng một nhé. Chỗ nào khác với giấy thì hai anh em mình cùng kiểm tra.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l07-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span><ruby>三行目<rt>さんぎょうめ</rt></ruby>が15000になっています。<ruby>紙<rt>かみ</rt></ruby>は1500なので、ゼロが<ruby>一<rt>ひと</rt></ruby>つ<ruby>多<rt>おお</rt></ruby>いです。</span></div><div class="ex-vi">Dòng thứ ba đang là 15000. Trên giấy là 1500 nên thừa một số không ạ.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l07-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>先輩<rt>せんぱい</rt></ruby></span><div class="ex-ja"><span>では、<ruby>読<rt>よ</rt></ruby>み<ruby>合<rt>あ</rt></ruby>わせをしよう。<ruby>画面<rt>がめん</rt></ruby>を<ruby>読<rt>よ</rt></ruby>んでくれるかな。<ruby>私<rt>わたし</rt></ruby>は<ruby>紙<rt>かみ</rt></ruby>を<ruby>見<rt>み</rt></ruby>るね。</span></div><div class="ex-vi">Vậy hai anh em mình đọc đối chiếu nhé. Em đọc màn hình được không? Anh sẽ xem giấy.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l07-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>三行目<rt>さんぎょうめ</rt></ruby>だけ<ruby>違<rt>ちが</rt></ruby>います。ほかは<ruby>紙<rt>かみ</rt></ruby>と<ruby>合<rt>あ</rt></ruby>っています。</span></div><div class="ex-vi">Dạ. Chỉ dòng thứ ba không khớp. Các dòng còn lại khớp với giấy ạ.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l07-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>先輩<rt>せんぱい</rt></ruby></span><div class="ex-ja"><span><ruby>確認<rt>かくにん</rt></ruby>できたね。そのセルを<ruby>直<rt>なお</rt></ruby>して、もう<ruby>一度<rt>いちど</rt></ruby>チェックしてから<ruby>保存<rt>ほぞん</rt></ruby>して。</span></div><div class="ex-vi">Kiểm tra rõ rồi nhé. Em sửa ô đó, kiểm tra lại một lần rồi lưu.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l07-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span><ruby>承知<rt>しょうち</rt></ruby>しました。<ruby>保存<rt>ほぞん</rt></ruby>するのは、<ruby>作業用<rt>さぎょうよう</rt></ruby>のコピーだけですね。</span></div><div class="ex-vi">Vâng, em đã rõ. Em chỉ lưu bản sao dùng để làm việc thôi, phải không anh?</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Văn phòng và kế toán · Bài 7 · N4 VIP</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

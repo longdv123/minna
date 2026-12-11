@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Đi trên dốc đứng đến hiện trường</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">急斜面を歩いて現場へ行く</span><h1>Đi trên dốc đứng đến hiện trường</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Đi đúng đường lâm nghiệp và đường thi công, giữ khoảng cách trên dốc, băng khe đúng chỗ, dừng lại và báo vị trí khi lạc.</p>
+<section id="words">
+<h2>Từ vựng <small>· 20 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l02-w01.webp" alt="đường lâm nghiệp" loading="lazy"><div class="vtext"><div class="vja"><ruby>林道<rt>りんどう</rt></ruby></div><div class="ex-vi mean">đường lâm nghiệp</div></div><button class="play" data-audio="audio/l02-w01.mp3" aria-label="Nghe 林道"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là đường rộng trong rừng mà xe đi được, dùng để đi lại và vận chuyển.</div><div class="vex"><button class="play sm" data-audio="audio/l02-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>林道<rt>りんどう</rt></ruby>の<ruby>終<rt>お</rt></ruby>わりに<ruby>車<rt>くるま</rt></ruby>を<ruby>止<rt>と</rt></ruby>めて、そこから<ruby>歩<rt>ある</rt></ruby>いてね。</span></div><div class="ex-vi">Dừng xe ở cuối đường lâm nghiệp rồi đi bộ từ đó nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w02.webp" alt="đường thi công" loading="lazy"><div class="vtext"><div class="vja"><ruby>作業道<rt>さぎょうどう</rt></ruby></div><div class="ex-vi mean">đường thi công</div></div><button class="play" data-audio="audio/l02-w02.mp3" aria-label="Nghe 作業道"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là đường hẹp làm trong lô rừng để phục vụ thi công, thường dốc hơn đường lâm nghiệp.</div><div class="vex"><button class="play sm" data-audio="audio/l02-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>狭<rt>せま</rt></ruby>い<ruby>作業道<rt>さぎょうどう</rt></ruby>では、<ruby>前<rt>まえ</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>と<ruby>横<rt>よこ</rt></ruby>にずれて<ruby>歩<rt>ある</rt></ruby>いてね。</span></div><div class="ex-vi">Trên đường thi công hẹp, hãy đi lệch sang ngang so với người phía trước nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w03.webp" alt="sườn dốc" loading="lazy"><div class="vtext"><div class="vja"><ruby>斜面<rt>しゃめん</rt></ruby></div><div class="ex-vi mean">sườn dốc</div></div><button class="play" data-audio="audio/l02-w03.mp3" aria-label="Nghe 斜面"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l02-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>斜面<rt>しゃめん</rt></ruby>では<ruby>小<rt>ちい</rt></ruby>さな<ruby>歩<rt>ほ</rt></ruby><ruby>幅<rt>はば</rt></ruby>で<ruby>歩<rt>ある</rt></ruby>いてね。</span></div><div class="ex-vi">Trên sườn dốc, hãy đi bước ngắn nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w04.webp" alt="dốc đứng" loading="lazy"><div class="vtext"><div class="vja"><ruby>急斜面<rt>きゅうしゃめん</rt></ruby></div><div class="ex-vi mean">dốc đứng</div></div><button class="play" data-audio="audio/l02-w04.mp3" aria-label="Nghe 急斜面"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là sườn có độ dốc lớn.</div><div class="vex"><button class="play sm" data-audio="audio/l02-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>急斜面<rt>きゅうしゃめん</rt></ruby>を<ruby>下<rt>くだ</rt></ruby>るときは、<ruby>急<rt>いそ</rt></ruby>がないでね。</span></div><div class="ex-vi">Khi xuống dốc đứng, đừng đi vội nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w05.webp" alt="dưới chân, chỗ đặt chân" loading="lazy"><div class="vtext"><div class="vja"><ruby>足元<rt>あしもと</rt></ruby></div><div class="ex-vi mean">dưới chân, chỗ đặt chân</div></div><button class="play" data-audio="audio/l02-w05.mp3" aria-label="Nghe 足元"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l02-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>足元<rt>あしもと</rt></ruby>の<ruby>石<rt>いし</rt></ruby>が<ruby>動<rt>うご</rt></ruby>いたら、<ruby>一度<rt>いちど</rt></ruby><ruby>止<rt>と</rt></ruby>まってね。</span></div><div class="ex-vi">Nếu đá dưới chân xê dịch thì hãy dừng lại một lát nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w06.webp" alt="trượt" loading="lazy"><div class="vtext"><div class="vja"><ruby>滑る<rt>すべる</rt></ruby></div><div class="ex-vi mean">trượt</div></div><button class="play" data-audio="audio/l02-w06.mp3" aria-label="Nghe 滑る"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l02-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>濡<rt>ぬ</rt></ruby>れた<ruby>木<rt>き</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>は<ruby>滑<rt>すべ</rt></ruby>るので、<ruby>踏<rt>ふ</rt></ruby>まないでね。</span></div><div class="ex-vi">Trên thân cây ướt dễ trượt nên đừng giẫm nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w07.webp" alt="đá lăn" loading="lazy"><div class="vtext"><div class="vja"><ruby>落石<rt>らくせき</rt></ruby></div><div class="ex-vi mean">đá lăn</div></div><button class="play" data-audio="audio/l02-w07.mp3" aria-label="Nghe 落石"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là đá rơi hoặc lăn từ trên cao xuống.</div><div class="vex"><button class="play sm" data-audio="audio/l02-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>上<rt>うえ</rt></ruby>で<ruby>落石<rt>らくせき</rt></ruby>と<ruby>聞<rt>き</rt></ruby>いたら、その<ruby>真下<rt>ました</rt></ruby>から<ruby>横<rt>よこ</rt></ruby>へ<ruby>出<rt>で</rt></ruby>てね。</span></div><div class="ex-vi">Nghe phía trên hô «Đá lăn!» thì hãy đi sang ngang, ra khỏi chỗ ngay bên dưới nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w08.webp" alt="đi lên" loading="lazy"><div class="vtext"><div class="vja"><ruby>上る<rt>のぼる</rt></ruby></div><div class="ex-vi mean">đi lên</div></div><button class="play" data-audio="audio/l02-w08.mp3" aria-label="Nghe 上る"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l02-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>上<rt>のぼ</rt></ruby>るときは、<ruby>下<rt>した</rt></ruby>にいる<ruby>人<rt>ひと</rt></ruby>の<ruby>真上<rt>まうえ</rt></ruby>を<ruby>歩<rt>ある</rt></ruby>かないでね。</span></div><div class="ex-vi">Khi đi lên, đừng bước đúng phía trên người đang ở bên dưới nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w09.webp" alt="đi xuống" loading="lazy"><div class="vtext"><div class="vja"><ruby>下る<rt>くだる</rt></ruby></div><div class="ex-vi mean">đi xuống</div></div><button class="play" data-audio="audio/l02-w09.mp3" aria-label="Nghe 下る"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l02-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>下<rt>くだ</rt></ruby>るときは、<ruby>前<rt>まえ</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>との<ruby>間<rt>あいだ</rt></ruby>を<ruby>詰<rt>つ</rt></ruby>めないでね。</span></div><div class="ex-vi">Khi đi xuống, đừng dí sát người phía trước nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w10.webp" alt="khe suối" loading="lazy"><div class="vtext"><div class="vja"><ruby>沢<rt>さわ</rt></ruby></div><div class="ex-vi mean">khe suối</div></div><button class="play" data-audio="audio/l02-w10.mp3" aria-label="Nghe 沢"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Băng đúng chỗ có dấu, không nhảy đá ướt.</div><div class="vex"><button class="play sm" data-audio="audio/l02-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>沢<rt>さわ</rt></ruby>の<ruby>水<rt>みず</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えていたら、<ruby>渡<rt>わた</rt></ruby>る<ruby>前<rt>まえ</rt></ruby>に<ruby>声<rt>こえ</rt></ruby>をかけてね。</span></div><div class="ex-vi">Nếu nước khe suối dâng thì hãy gọi một tiếng trước khi băng nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w11.webp" alt="băng qua" loading="lazy"><div class="vtext"><div class="vja"><ruby>渡る<rt>わたる</rt></ruby></div><div class="ex-vi mean">băng qua</div></div><button class="play" data-audio="audio/l02-w11.mp3" aria-label="Nghe 渡る"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l02-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>沢<rt>さわ</rt></ruby>は<ruby>決<rt>き</rt></ruby>められた<ruby>場所<rt>ばしょ</rt></ruby>で<ruby>渡<rt>わた</rt></ruby>ってね。<ruby>濡<rt>ぬ</rt></ruby>れた<ruby>石<rt>いし</rt></ruby>に<ruby>飛<rt>と</rt></ruby>び<ruby>移<rt>うつ</rt></ruby>らないで。</span></div><div class="ex-vi">Em băng khe suối ở chỗ quy định nhé. Đừng nhảy sang đá ướt.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w12.webp" alt="sống núi" loading="lazy"><div class="vtext"><div class="vja"><ruby>尾根<rt>おね</rt></ruby></div><div class="ex-vi mean">sống núi</div></div><button class="play" data-audio="audio/l02-w12.mp3" aria-label="Nghe 尾根"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l02-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>尾根<rt>おね</rt></ruby>と<ruby>谷<rt>たに</rt></ruby>の<ruby>両方<rt>りょうほう</rt></ruby>に<ruby>道<rt>みち</rt></ruby>があるときは、<ruby>目印<rt>めじるし</rt></ruby>の<ruby>方<rt>ほう</rt></ruby>を<ruby>歩<rt>ある</rt></ruby>いてね。</span></div><div class="ex-vi">Khi cả sống núi và thung lũng đều có đường, hãy đi đường có dấu mốc nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w13.webp" alt="thung lũng" loading="lazy"><div class="vtext"><div class="vja"><ruby>谷<rt>たに</rt></ruby></div><div class="ex-vi mean">thung lũng</div></div><button class="play" data-audio="audio/l02-w13.mp3" aria-label="Nghe 谷"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l02-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>谷<rt>たに</rt></ruby>が<ruby>深<rt>ふか</rt></ruby>いので、<ruby>端<rt>はし</rt></ruby>に<ruby>寄<rt>よ</rt></ruby>らないでね。</span></div><div class="ex-vi">Thung lũng sâu nên đừng đi sát mép nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w14.webp" alt="dấu mốc" loading="lazy"><div class="vtext"><div class="vja"><ruby>目印<rt>めじるし</rt></ruby></div><div class="ex-vi mean">dấu mốc</div></div><button class="play" data-audio="audio/l02-w14.mp3" aria-label="Nghe 目印"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l02-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>目印<rt>めじるし</rt></ruby>が<ruby>途<rt>と</rt></ruby><ruby>切<rt>ぎ</rt></ruby>れたら、そこで<ruby>止<rt>と</rt></ruby>まってね。</span></div><div class="ex-vi">Nếu không còn thấy dấu mốc tiếp theo thì hãy dừng tại đó nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w15.webp" alt="lạc đường" loading="lazy"><div class="vtext"><div class="vja"><ruby>道迷い<rt>みちまよい</rt></ruby></div><div class="ex-vi mean">lạc đường</div></div><button class="play" data-audio="audio/l02-w15.mp3" aria-label="Nghe 道迷い"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Lạc thì dừng, không đi tiếp bừa.</div><div class="vex"><button class="play sm" data-audio="audio/l02-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>道迷<rt>みちまよ</rt></ruby>いしたら、<ruby>新<rt>あたら</rt></ruby>しい<ruby>道<rt>みち</rt></ruby>を<ruby>自分<rt>じぶん</rt></ruby>で<ruby>作<rt>つく</rt></ruby>らないでね。</span></div><div class="ex-vi">Nếu lạc đường thì đừng tự mở một đường mới nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w16.webp" alt="vị trí hiện tại" loading="lazy"><div class="vtext"><div class="vja"><ruby>現在地<rt>げんざいち</rt></ruby></div><div class="ex-vi mean">vị trí hiện tại</div></div><button class="play" data-audio="audio/l02-w16.mp3" aria-label="Nghe 現在地"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l02-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>呼<rt>よ</rt></ruby>ばれたら、<ruby>現在地<rt>げんざいち</rt></ruby>を<ruby>短<rt>みじか</rt></ruby>く<ruby>言<rt>い</rt></ruby>ってね。</span></div><div class="ex-vi">Khi được gọi, hãy nói ngắn gọn vị trí hiện tại nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w17.webp" alt="giày đinh" loading="lazy"><div class="vtext"><div class="vja"><ruby>スパイク靴<rt>スパイクぐつ</rt></ruby></div><div class="ex-vi mean">giày đinh</div></div><button class="play" data-audio="audio/l02-w17.mp3" aria-label="Nghe スパイク靴"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là giày có đinh ở đế để bám đất.</div><div class="vex"><button class="play sm" data-audio="audio/l02-e17.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>土<rt>つち</rt></ruby>の<ruby>斜面<rt>しゃめん</rt></ruby>に<ruby>入<rt>はい</rt></ruby>る<ruby>前<rt>まえ</rt></ruby>に、スパイク<ruby>靴<rt>ぐつ</rt></ruby>に<ruby>履<rt>は</rt></ruby>き<ruby>替<rt>か</rt></ruby>えてね。</span></div><div class="ex-vi">Trước khi đi vào sườn dốc có nền đất, hãy đổi sang giày đinh nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w18.webp" alt="mép đường" loading="lazy"><div class="vtext"><div class="vja"><ruby>路肩<rt>ろかた</rt></ruby></div><div class="ex-vi mean">mép đường</div></div><button class="play" data-audio="audio/l02-w18.mp3" aria-label="Nghe 路肩"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là phần sát mép ngoài của đường.</div><div class="vex"><button class="play sm" data-audio="audio/l02-e18.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>路肩<rt>ろかた</rt></ruby>が<ruby>割<rt>わ</rt></ruby>れていたら、<ruby>道<rt>みち</rt></ruby>の<ruby>内側<rt>うちがわ</rt></ruby>を<ruby>歩<rt>ある</rt></ruby>いてね。</span></div><div class="ex-vi">Nếu mép đường nứt thì hãy đi phía trong của đường nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w19.webp" alt="chỗ lầy" loading="lazy"><div class="vtext"><div class="vja">ぬかるみ</div><div class="ex-vi mean">chỗ lầy</div></div><button class="play" data-audio="audio/l02-w19.mp3" aria-label="Nghe ぬかるみ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l02-e19.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>ぬかるみを<ruby>見<rt>み</rt></ruby>たら、<ruby>踏<rt>ふ</rt></ruby>まずに<ruby>道<rt>みち</rt></ruby>の<ruby>中<rt>なか</rt></ruby>を<ruby>歩<rt>ある</rt></ruby>いてね。</span></div><div class="ex-vi">Thấy chỗ lầy thì đừng giẫm mà đi giữa đường nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l02-w20.webp" alt="khoảng cách" loading="lazy"><div class="vtext"><div class="vja"><ruby>間隔<rt>かんかく</rt></ruby></div><div class="ex-vi mean">khoảng cách</div></div><button class="play" data-audio="audio/l02-w20.mp3" aria-label="Nghe 間隔"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Trên dốc, tránh đi thẳng phía trên hoặc phía dưới người khác.</div><div class="vex"><button class="play sm" data-audio="audio/l02-e20.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>落石<rt>らくせき</rt></ruby>が<ruby>当<rt>あ</rt></ruby>たるので、<ruby>上下<rt>じょうげ</rt></ruby>の<ruby>間隔<rt>かんかく</rt></ruby>を<ruby>空<rt>あ</rt></ruby>けてね。</span></div><div class="ex-vi">Hãy giữ khoảng cách với người phía trên và phía dưới vì đá lăn có thể trúng người nhé.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l02-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Chị Nguyễn đi sau tổ trưởng, từ đường lâm nghiệp vào đường thi công trên dốc.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l02-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span>グエンさん、<ruby>林道<rt>りんどう</rt></ruby>はここまでだ。ここから<ruby>作業道<rt>さぎょうどう</rt></ruby>を<ruby>上<rt>のぼ</rt></ruby>るよ。</span></div><div class="ex-vi">Nguyễn ơi, đường lâm nghiệp hết ở đây. Từ đây đi lên theo đường thi công.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l02-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>急斜面<rt>きゅうしゃめん</rt></ruby>ですね。スパイク<ruby>靴<rt>ぐつ</rt></ruby>に<ruby>履<rt>は</rt></ruby>き<ruby>替<rt>か</rt></ruby>えます。</span></div><div class="ex-vi">Dạ. Dốc đứng thật ạ. Em đổi sang giày đinh.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l02-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span><ruby>履<rt>は</rt></ruby>き<ruby>替<rt>か</rt></ruby>えて。<ruby>足元<rt>あしもと</rt></ruby>を<ruby>見<rt>み</rt></ruby>て、<ruby>滑<rt>すべ</rt></ruby>るところは<ruby>急<rt>いそ</rt></ruby>がないで。</span></div><div class="ex-vi">Đổi đi. Nhìn chỗ đặt chân và đừng đi vội ở chỗ dễ trượt.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l02-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>斜面<rt>しゃめん</rt></ruby>では<ruby>間隔<rt>かんかく</rt></ruby>を<ruby>空<rt>あ</rt></ruby>けて<ruby>歩<rt>ある</rt></ruby>きます。</span></div><div class="ex-vi">Dạ. Trên sườn dốc em sẽ giữ khoảng cách khi đi.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l02-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span><ruby>落石<rt>らくせき</rt></ruby>があるから、<ruby>上<rt>のぼ</rt></ruby>るときも<ruby>下<rt>くだ</rt></ruby>るときも<ruby>人<rt>ひと</rt></ruby>の<ruby>真上<rt>まうえ</rt></ruby>と<ruby>真下<rt>ました</rt></ruby>は<ruby>歩<rt>ある</rt></ruby>かないで。</span></div><div class="ex-vi">Có đá lăn nên lúc lên cũng như lúc xuống, đừng đi đúng phía trên hoặc phía dưới người khác.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l02-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>わかりました。<ruby>沢<rt>さわ</rt></ruby>はどこから<ruby>渡<rt>わた</rt></ruby>りますか。</span></div><div class="ex-vi">Em rõ rồi. Em băng khe suối từ chỗ nào ạ?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l02-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span><ruby>目印<rt>めじるし</rt></ruby>のところから<ruby>渡<rt>わた</rt></ruby>って。<ruby>道迷<rt>みちまよ</rt></ruby>いしたら<ruby>止<rt>と</rt></ruby>まって、<ruby>現在地<rt>げんざいち</rt></ruby>を<ruby>言<rt>い</rt></ruby>って。</span></div><div class="ex-vi">Băng qua từ chỗ có dấu mốc. Nếu lạc thì dừng lại và nói vị trí hiện tại.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l02-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。あの<ruby>目印<rt>めじるし</rt></ruby>まで、<ruby>足元<rt>あしもと</rt></ruby>を<ruby>見<rt>み</rt></ruby>ながら<ruby>進<rt>すす</rt></ruby>みます。</span></div><div class="ex-vi">Dạ. Em sẽ nhìn chỗ đặt chân và đi đến dấu mốc kia.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Lâm nghiệp · Bài 2 · N4</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

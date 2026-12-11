@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chạy kiểm thử và lưu kết quả</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">テストして結果を残す</span><h1>Chạy kiểm thử và lưu kết quả</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Kiểm thử luồng bình thường và luồng bất thường, báo kết quả và lưu bằng chứng.</p>
+<section id="words">
+<h2>Từ vựng <small>· 17 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l05-w01.webp" alt="kiểm thử" loading="lazy"><div class="vtext"><div class="vja">テスト</div><div class="ex-vi mean">kiểm thử</div></div><button class="play" data-audio="audio/l05-w01.mp3" aria-label="Nghe テスト"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l05-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>このチケットのテストは、テスト<ruby>環境<rt>かんきょう</rt></ruby>で<ruby>実施<rt>じっし</rt></ruby>してください。</span></div><div class="ex-vi">Hãy thực hiện kiểm thử ticket này trên môi trường kiểm thử.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w02.webp" alt="kiểm thử đơn vị" loading="lazy"><div class="vtext"><div class="vja"><ruby>単体テスト<rt>たんたいテスト</rt></ruby></div><div class="ex-vi mean">kiểm thử đơn vị</div></div><button class="play" data-audio="audio/l05-w02.mp3" aria-label="Nghe 単体テスト"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l05-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>先<rt>さき</rt></ruby>に<ruby>単体<rt>たんたい</rt></ruby>テストを<ruby>実施<rt>じっし</rt></ruby>して、<ruby>結果<rt>けっか</rt></ruby>を<ruby>残<rt>のこ</rt></ruby>してください。</span></div><div class="ex-vi">Hãy thực hiện kiểm thử đơn vị trước và lưu kết quả.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w03.webp" alt="kiểm thử tích hợp" loading="lazy"><div class="vtext"><div class="vja"><ruby>結合テスト<rt>けつごうテスト</rt></ruby></div><div class="ex-vi mean">kiểm thử tích hợp</div></div><button class="play" data-audio="audio/l05-w03.mp3" aria-label="Nghe 結合テスト"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Kiểm tra các phần đã nối với nhau, sau kiểm thử đơn vị.</div><div class="vex"><button class="play sm" data-audio="audio/l05-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>画面<rt>がめん</rt></ruby>とAPIのつながりを<ruby>確認<rt>かくにん</rt></ruby>する<ruby>結合<rt>けつごう</rt></ruby>テストも<ruby>実施<rt>じっし</rt></ruby>してください。</span></div><div class="ex-vi">Hãy thực hiện cả kiểm thử tích hợp để kiểm tra kết nối giữa màn hình và API.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w04.webp" alt="ca kiểm thử" loading="lazy"><div class="vtext"><div class="vja">テストケース</div><div class="ex-vi mean">ca kiểm thử</div></div><button class="play" data-audio="audio/l05-w04.mp3" aria-label="Nghe テストケース"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l05-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>テストケースに<ruby>期待結果<rt>きたいけっか</rt></ruby>が<ruby>書<rt>か</rt></ruby>いてあるか、<ruby>見<rt>み</rt></ruby>てください。</span></div><div class="ex-vi">Hãy xem ca kiểm thử đã ghi kết quả mong đợi chưa.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w05.webp" alt="luồng bình thường" loading="lazy"><div class="vtext"><div class="vja"><ruby>正常系<rt>せいじょうけい</rt></ruby></div><div class="ex-vi mean">luồng bình thường</div></div><button class="play" data-audio="audio/l05-w05.mp3" aria-label="Nghe 正常系"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l05-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>この<ruby>正常系<rt>せいじょうけい</rt></ruby>のケースでは、<ruby>用意<rt>ようい</rt></ruby>した<ruby>名前<rt>なまえ</rt></ruby>で<ruby>三件<rt>さんけん</rt></ruby><ruby>出<rt>で</rt></ruby>るか<ruby>確認<rt>かくにん</rt></ruby>します。</span></div><div class="ex-vi">Trong ca kiểm thử luồng bình thường này, kiểm tra xem có hiển thị ba dòng khi dùng tên đã chuẩn bị không.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w06.webp" alt="luồng bất thường" loading="lazy"><div class="vtext"><div class="vja"><ruby>異常系<rt>いじょうけい</rt></ruby></div><div class="ex-vi mean">luồng bất thường</div></div><button class="play" data-audio="audio/l05-w06.mp3" aria-label="Nghe 異常系"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Dữ liệu sai hoặc để trống thì hệ thống phải chặn.</div><div class="vex"><button class="play sm" data-audio="audio/l05-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>この<ruby>異常系<rt>いじょうけい</rt></ruby>のケースでは、<ruby>名前<rt>なまえ</rt></ruby>を<ruby>空<rt>から</rt></ruby>にしてエラーが<ruby>出<rt>で</rt></ruby>るか<ruby>確認<rt>かくにん</rt></ruby>します。</span></div><div class="ex-vi">Trong ca kiểm thử luồng bất thường này, để trống tên rồi kiểm tra xem có báo lỗi không.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w07.webp" alt="kết quả mong đợi" loading="lazy"><div class="vtext"><div class="vja"><ruby>期待結果<rt>きたいけっか</rt></ruby></div><div class="ex-vi mean">kết quả mong đợi</div></div><button class="play" data-audio="audio/l05-w07.mp3" aria-label="Nghe 期待結果"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l05-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>期待結果<rt>きたいけっか</rt></ruby>と<ruby>違<rt>ちが</rt></ruby>うときは、<ruby>合格<rt>ごうかく</rt></ruby>にしないでください。</span></div><div class="ex-vi">Khi khác kết quả mong đợi, đừng ghi là đạt.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w08.webp" alt="thất bại" loading="lazy"><div class="vtext"><div class="vja"><ruby>失敗<rt>しっぱい</rt></ruby></div><div class="ex-vi mean">thất bại</div></div><button class="play" data-audio="audio/l05-w08.mp3" aria-label="Nghe 失敗"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Trong kiểm thử, đây là ca có kết quả khác kết quả mong đợi.</div><div class="vex"><button class="play sm" data-audio="audio/l05-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>三件<rt>さんけん</rt></ruby>と<ruby>書<rt>か</rt></ruby>いてあったのに<ruby>出<rt>で</rt></ruby>ないので、このケースは<ruby>失敗<rt>しっぱい</rt></ruby>です。</span></div><div class="ex-vi">Ghi là ba dòng nhưng không hiển thị dòng nào nên ca này thất bại.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w09.webp" alt="chạy lại" loading="lazy"><div class="vtext"><div class="vja"><ruby>再実行<rt>さいじっこう</rt></ruby></div><div class="ex-vi mean">chạy lại</div></div><button class="play" data-audio="audio/l05-w09.mp3" aria-label="Nghe 再実行"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l05-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>失敗<rt>しっぱい</rt></ruby>のケースは、<ruby>一度<rt>いちど</rt></ruby>だけ<ruby>再実行<rt>さいじっこう</rt></ruby>してください。</span></div><div class="ex-vi">Ca thất bại thì hãy chạy lại đúng một lần.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w10.webp" alt="bằng chứng" loading="lazy"><div class="vtext"><div class="vja">エビデンス</div><div class="ex-vi mean">bằng chứng</div></div><button class="play" data-audio="audio/l05-w10.mp3" aria-label="Nghe エビデンス"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Ảnh hoặc log chứng minh ca đã chạy.</div><div class="vex"><button class="play sm" data-audio="audio/l05-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>失敗<rt>しっぱい</rt></ruby>のときは、エビデンスをチケットに<ruby>残<rt>のこ</rt></ruby>してください。</span></div><div class="ex-vi">Khi thất bại, hãy lưu bằng chứng vào ticket.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w11.webp" alt="ảnh màn hình" loading="lazy"><div class="vtext"><div class="vja">スクリーンショット</div><div class="ex-vi mean">ảnh màn hình</div></div><button class="play" data-audio="audio/l05-w11.mp3" aria-label="Nghe スクリーンショット"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l05-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>結果<rt>けっか</rt></ruby>のスクリーンショットを、エビデンスとして<ruby>残<rt>のこ</rt></ruby>してください。</span></div><div class="ex-vi">Hãy lưu ảnh màn hình kết quả làm bằng chứng.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w12.webp" alt="môi trường kiểm thử" loading="lazy"><div class="vtext"><div class="vja"><ruby>テスト環境<rt>テストかんきょう</rt></ruby></div><div class="ex-vi mean">môi trường kiểm thử</div></div><button class="play" data-audio="audio/l05-w12.mp3" aria-label="Nghe テスト環境"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l05-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>テスト<ruby>環境<rt>かんきょう</rt></ruby><ruby>以外<rt>いがい</rt></ruby>で、このテストは<ruby>実施<rt>じっし</rt></ruby>しないでください。</span></div><div class="ex-vi">Đừng thực hiện kiểm thử này ở ngoài môi trường kiểm thử.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w13.webp" alt="dữ liệu kiểm thử" loading="lazy"><div class="vtext"><div class="vja">テストデータ</div><div class="ex-vi mean">dữ liệu kiểm thử</div></div><button class="play" data-audio="audio/l05-w13.mp3" aria-label="Nghe テストデータ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l05-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>テストデータは、<ruby>用意<rt>ようい</rt></ruby>したものだけ<ruby>使<rt>つか</rt></ruby>ってください。</span></div><div class="ex-vi">Chỉ dùng dữ liệu kiểm thử đã chuẩn bị.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w14.webp" alt="góc kiểm thử" loading="lazy"><div class="vtext"><div class="vja"><ruby>観点<rt>かんてん</rt></ruby></div><div class="ex-vi mean">góc kiểm thử</div></div><button class="play" data-audio="audio/l05-w14.mp3" aria-label="Nghe 観点"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Khía cạnh cần kiểm tra trong ca kiểm thử.</div><div class="vex"><button class="play sm" data-audio="audio/l05-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>観点<rt>かんてん</rt></ruby>が<ruby>空<rt>から</rt></ruby>のテストケースは、<ruby>実施<rt>じっし</rt></ruby>しないでください。</span></div><div class="ex-vi">Ca kiểm thử chưa có góc kiểm thử thì đừng thực hiện.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w15.webp" alt="đạt" loading="lazy"><div class="vtext"><div class="vja"><ruby>合格<rt>ごうかく</rt></ruby></div><div class="ex-vi mean">đạt</div></div><button class="play" data-audio="audio/l05-w15.mp3" aria-label="Nghe 合格"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l05-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>期待結果<rt>きたいけっか</rt></ruby>と<ruby>同<rt>おな</rt></ruby>じときだけ、<ruby>合格<rt>ごうかく</rt></ruby>にしてください。</span></div><div class="ex-vi">Chỉ khi giống kết quả mong đợi thì hãy ghi là đạt.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w16.webp" alt="tạm hoãn" loading="lazy"><div class="vtext"><div class="vja"><ruby>保留<rt>ほりゅう</rt></ruby></div><div class="ex-vi mean">tạm hoãn</div></div><button class="play" data-audio="audio/l05-w16.mp3" aria-label="Nghe 保留"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Ca kiểm thử được tạm hoãn khi chưa đủ dữ liệu để kết luận.</div><div class="vex"><button class="play sm" data-audio="audio/l05-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>テストデータがないケースは、<ruby>保留<rt>ほりゅう</rt></ruby>にして<ruby>理由<rt>りゆう</rt></ruby>を<ruby>書<rt>か</rt></ruby>いてください。</span></div><div class="ex-vi">Ca chưa có dữ liệu kiểm thử thì hãy tạm hoãn và ghi lý do.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l05-w17.webp" alt="thực hiện" loading="lazy"><div class="vtext"><div class="vja"><ruby>実施<rt>じっし</rt></ruby></div><div class="ex-vi mean">thực hiện</div></div><button class="play" data-audio="audio/l05-w17.mp3" aria-label="Nghe 実施"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l05-e17.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>実施<rt>じっし</rt></ruby>した<ruby>日<rt>ひ</rt></ruby>と<ruby>結果<rt>けっか</rt></ruby>を、チケットに<ruby>書<rt>か</rt></ruby>いてください。</span></div><div class="ex-vi">Hãy ghi ngày đã thực hiện và kết quả vào ticket.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l05-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Ở công ty phần mềm, trưởng nhóm bảo chị Nguyễn chạy kiểm thử ticket 87 trên môi trường kiểm thử và lưu kết quả.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l05-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">リーダー</span><div class="ex-ja"><span>グエンさん、チケット87はテスト<ruby>環境<rt>かんきょう</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>してね。</span></div><div class="ex-vi">Nguyễn này, em kiểm tra ticket 87 trên môi trường kiểm thử nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l05-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>単体<rt>たんたい</rt></ruby>テストは<ruby>終<rt>お</rt></ruby>わったので、<ruby>次<rt>つぎ</rt></ruby>は<ruby>画面<rt>がめん</rt></ruby>とAPIのつながりを<ruby>確認<rt>かくにん</rt></ruby>します。</span></div><div class="ex-vi">Vâng. Kiểm thử đơn vị xong rồi nên tiếp theo em kiểm tra kết nối giữa màn hình và API.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l05-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">リーダー</span><div class="ex-ja"><span>うん。<ruby>名前<rt>なまえ</rt></ruby>を<ruby>入<rt>い</rt></ruby>れた<ruby>場合<rt>ばあい</rt></ruby>と、<ruby>空<rt>から</rt></ruby>の<ruby>場合<rt>ばあい</rt></ruby>を<ruby>試<rt>ため</rt></ruby>してね。</span></div><div class="ex-vi">Ừ. Em thử trường hợp có nhập tên và trường hợp để trống nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l05-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span><ruby>名前<rt>なまえ</rt></ruby>を<ruby>入<rt>い</rt></ruby>れて<ruby>検索<rt>けんさく</rt></ruby>しましたが、<ruby>一件<rt>いっけん</rt></ruby>も<ruby>出<rt>で</rt></ruby>ません。<ruby>期待結果<rt>きたいけっか</rt></ruby>は<ruby>三件<rt>さんけん</rt></ruby>です。</span></div><div class="ex-vi">Em nhập tên rồi tìm nhưng không ra dòng nào. Kết quả mong đợi là ba dòng.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l05-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">リーダー</span><div class="ex-ja"><span>その<ruby>画面<rt>がめん</rt></ruby>を<ruby>残<rt>のこ</rt></ruby>して、<ruby>一度<rt>いちど</rt></ruby>だけ<ruby>再実行<rt>さいじっこう</rt></ruby>してね。</span></div><div class="ex-vi">Em lưu màn hình đó rồi chạy lại đúng một lần nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l05-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>やり<ruby>直<rt>なお</rt></ruby>しても<ruby>同<rt>おな</rt></ruby>じでした。<ruby>名前<rt>なまえ</rt></ruby>が<ruby>空<rt>から</rt></ruby>のケースは、エラーが<ruby>出<rt>で</rt></ruby>て<ruby>合格<rt>ごうかく</rt></ruby>です。</span></div><div class="ex-vi">Làm lại vẫn vậy. Ca để trống tên có báo lỗi nên đạt.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l05-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">リーダー</span><div class="ex-ja"><span><ruby>分<rt>わ</rt></ruby>かりました。データ<ruby>待<rt>ま</rt></ruby>ちのケースは<ruby>保留<rt>ほりゅう</rt></ruby>にして、<ruby>理由<rt>りゆう</rt></ruby>も<ruby>書<rt>か</rt></ruby>いてね。</span></div><div class="ex-vi">Anh rõ rồi. Ca đang chờ dữ liệu thì tạm hoãn và ghi cả lý do nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l05-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>実施<rt>じっし</rt></ruby>した<ruby>日<rt>ひ</rt></ruby>と<ruby>結果<rt>けっか</rt></ruby>を<ruby>書<rt>か</rt></ruby>いて、スクリーンショットを<ruby>添付<rt>てんぷ</rt></ruby>します。</span></div><div class="ex-vi">Vâng. Em ghi ngày thực hiện và kết quả rồi đính kèm ảnh màn hình.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Công nghệ thông tin · Bài 5 · N4</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>

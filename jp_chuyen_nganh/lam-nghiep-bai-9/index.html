@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phân biệt cây giữ lại và cây được chặt</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1f2430;--mut:#6b7280;--line:#e6e8ef;--pri:#d9363e;--pri2:#fde8e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px 8px;padding-top:calc(10px + env(safe-area-inset-top))}
+.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.title h1{font-size:18px;margin:0}
+.title .jp{font-size:22px;color:var(--pri);font-weight:700}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+main{padding:12px 12px 40px;max-width:720px;margin:0 auto}
+h2{font-size:17px;margin:22px 2px 8px}
+h2 small{color:var(--mut);font-weight:400}
+ol.lines{list-style:none;margin:0;padding:0}
+.track{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.line.now{border-color:var(--pri);background:var(--pri2)}
+.line.now .play{background:#fff}
+.line.now .play.on{background:var(--pri)}
+.line.dir{color:var(--mut);background:transparent;border-style:dashed}
+.line.dir .gap{width:34px;flex:none}
+.sp{display:inline-block;font-size:12px;font-weight:700;color:var(--pri)}
+.ex-ja{font-size:18px;line-height:1.9}
+.ex-vi{font-size:14px;color:#374151}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
+.play svg{width:16px;height:16px;fill:var(--pri)}
+.play.sm{width:34px;height:34px}.play.sm svg{width:13px;height:13px}
+.play.on{background:var(--pri)}.play.on svg{fill:#fff}
+body.nofuri rt{display:none}
+body.nomean .ex-vi{visibility:hidden}
+body.nomean .ex-vi:active{visibility:visible}
+details.vocab{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+details.vocab summary{font-weight:700;cursor:pointer}
+details.vocab summary small{color:var(--mut);font-weight:400}
+ul.words{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.word{position:relative;background:var(--bg);border-radius:10px;padding:10px 46px 10px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.word .play{position:absolute;top:8px;right:8px;background:var(--card)}
+.word .play.on{background:var(--pri)}
+.word-ja{font-size:19px;font-weight:700}
+.word-kana{font-size:13px;color:var(--mut)}
+.word-mean{font-size:14px}
+.word-mean i{font-style:normal;font-size:12px;color:var(--mut)}
+.word-hv{font-size:11px;color:var(--mut)}
+@media(min-width:600px){ul.words{grid-template-columns:repeat(3,1fr)}}
+figure.pic{margin:0 0 10px;text-align:center}
+figure.pic img{max-width:min(100%,360px);height:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+body.nomean .word-mean,body.nomean .word-hv{visibility:hidden}
+body.nomean .word:active .word-mean,body.nomean .word:active .word-hv{visibility:visible}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
+
+nav.jump{display:flex;gap:8px;margin-left:auto}
+nav.jump a{text-decoration:none}
+section{scroll-margin-top:100px}
+.goal{background:var(--pri2);border-radius:14px;padding:10px 12px;font-size:14px}
+ol.vlist{list-style:none;margin:0;padding:0}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.vmain{display:flex;gap:12px;align-items:center}
+.vmain img{width:88px;height:88px;object-fit:cover;border-radius:10px;flex:none}
+.vtext{flex:1;min-width:0}
+.vja{font-size:24px;font-weight:700;line-height:1.7}
+.ex-vi.mean{font-size:15px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.vex{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.vex .ex-ja{font-size:17px}
+figure.scene{margin:0 0 10px}
+figure.scene img{width:100%;height:auto;border-radius:14px;display:block}
+figure.scene figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+body.nomean .note{visibility:hidden}
+body.nomean .note:active{visibility:visible}
+</style></head>
+<body>
+<header class="top">
+  <div class="title"><span class="jp">残す木と伐る木を見分ける</span><h1>Phân biệt cây giữ lại và cây được chặt</h1></div>
+  <div class="ctrl">
+    <button id="t-furi" class="chip" aria-pressed="true">Hiện furigana</button>
+    <button id="t-mean" class="chip" aria-pressed="true">Hiện nghĩa</button>
+    <nav class="jump"><a class="chip" href="#words">Từ vựng</a><a class="chip" href="#dialogue">Hội thoại</a></nav>
+  </div>
+</header>
+<main>
+<p class="goal">Mục tiêu: Phân biệt cây được chặt và cây giữ lại bằng màu băng, không tự thêm băng và báo cây chết hoặc cây thân chẻ đôi.</p>
+<section id="words">
+<h2>Từ vựng <small>· 18 từ</small></h2>
+<ol class="vlist">
+<li class="vcard"><div class="vmain"><img src="images/l09-w01.webp" alt="tỉa thưa" loading="lazy"><div class="vtext"><div class="vja"><ruby>間伐<rt>かんばつ</rt></ruby></div><div class="ex-vi mean">tỉa thưa</div></div><button class="play" data-audio="audio/l09-w01.mp3" aria-label="Nghe 間伐"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e01.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>間伐<rt>かんばつ</rt></ruby>では、<ruby>伐<rt>き</rt></ruby>る<ruby>木<rt>き</rt></ruby>と<ruby>残<rt>のこ</rt></ruby>す<ruby>木<rt>き</rt></ruby>をテープの<ruby>色<rt>いろ</rt></ruby>で<ruby>見<rt>み</rt></ruby>てね。</span></div><div class="ex-vi">Khi tỉa thưa, hãy dựa vào màu băng để phân biệt cây được chặt và cây giữ lại nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w02.webp" alt="chọn cây" loading="lazy"><div class="vtext"><div class="vja"><ruby>選木<rt>せんぼく</rt></ruby></div><div class="ex-vi mean">chọn cây</div></div><button class="play" data-audio="audio/l09-w02.mp3" aria-label="Nghe 選木"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e02.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>選木<rt>せんぼく</rt></ruby>のテープがない<ruby>木<rt>き</rt></ruby>は、まだ<ruby>伐<rt>き</rt></ruby>らないでね。</span></div><div class="ex-vi">Cây chưa có băng đánh dấu khi chọn cây thì đừng chặt nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w03.webp" alt="cây giữ lại" loading="lazy"><div class="vtext"><div class="vja"><ruby>保残木<rt>ほざんぼく</rt></ruby></div><div class="ex-vi mean">cây giữ lại</div></div><button class="play" data-audio="audio/l09-w03.mp3" aria-label="Nghe 保残木"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là cây được chọn giữ lại để tiếp tục sinh trưởng.</div><div class="vex"><button class="play sm" data-audio="audio/l09-e03.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>保残木<rt>ほざんぼく</rt></ruby>のテープが<ruby>付<rt>つ</rt></ruby>いた<ruby>木<rt>き</rt></ruby>は、<ruby>隣<rt>となり</rt></ruby>が<ruby>混<rt>こ</rt></ruby>んでいても<ruby>残<rt>のこ</rt></ruby>してね。</span></div><div class="ex-vi">Cây có băng đánh dấu là cây giữ lại thì dù cây bên cạnh mọc dày cũng hãy để lại nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w04.webp" alt="cây được chặt" loading="lazy"><div class="vtext"><div class="vja"><ruby>伐採木<rt>ばっさいぼく</rt></ruby></div><div class="ex-vi mean">cây được chặt</div></div><button class="play" data-audio="audio/l09-w04.mp3" aria-label="Nghe 伐採木"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e04.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>伐採木<rt>ばっさいぼく</rt></ruby>のテープが<ruby>落<rt>お</rt></ruby>ちていたら、<ruby>自分<rt>じぶん</rt></ruby>で<ruby>新<rt>あたら</rt></ruby>しいテープを<ruby>足<rt>た</rt></ruby>さないでね。</span></div><div class="ex-vi">Băng của cây được chặt bị rơi thì đừng tự dán băng mới nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w05.webp" alt="băng đánh dấu" loading="lazy"><div class="vtext"><div class="vja">テープ</div><div class="ex-vi mean">băng đánh dấu</div></div><button class="play" data-audio="audio/l09-w05.mp3" aria-label="Nghe テープ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e05.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>テープの<ruby>色<rt>いろ</rt></ruby>が<ruby>分<rt>わ</rt></ruby>からない<ruby>木<rt>き</rt></ruby>は、<ruby>伐<rt>き</rt></ruby>る<ruby>前<rt>まえ</rt></ruby>に<ruby>班長<rt>はんちょう</rt></ruby>へ<ruby>聞<rt>き</rt></ruby>いてね。</span></div><div class="ex-vi">Cây không rõ màu băng thì hãy hỏi tổ trưởng trước khi chặt nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w06.webp" alt="màu" loading="lazy"><div class="vtext"><div class="vja"><ruby>色<rt>いろ</rt></ruby></div><div class="ex-vi mean">màu</div></div><button class="play" data-audio="audio/l09-w06.mp3" aria-label="Nghe 色"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Ý nghĩa của màu băng có thể khác nhau tùy hiện trường.</div><div class="vex"><button class="play sm" data-audio="audio/l09-e06.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>今日<rt>きょう</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>の<ruby>意味<rt>いみ</rt></ruby>は<ruby>班長<rt>はんちょう</rt></ruby>の<ruby>話<rt>はなし</rt></ruby>どおりで、<ruby>昨日<rt>きのう</rt></ruby>の<ruby>色<rt>いろ</rt></ruby>のまま<ruby>伐<rt>き</rt></ruby>らないでね。</span></div><div class="ex-vi">Ý nghĩa từng màu hôm nay là theo lời tổ trưởng. Đừng chặt theo màu của hôm qua nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w07.webp" alt="độ rậm" loading="lazy"><div class="vtext"><div class="vja"><ruby>込み具合<rt>こみぐあい</rt></ruby></div><div class="ex-vi mean">độ rậm</div></div><button class="play" data-audio="audio/l09-w07.mp3" aria-label="Nghe 込み具合"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e07.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>込<rt>こ</rt></ruby>み<ruby>具合<rt>ぐあい</rt></ruby>がひどくても、テープのない<ruby>木<rt>き</rt></ruby>は<ruby>伐<rt>き</rt></ruby>らないでね。</span></div><div class="ex-vi">Dù cây mọc rất dày, cũng đừng chặt cây không có băng nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w08.webp" alt="thân cong" loading="lazy"><div class="vtext"><div class="vja"><ruby>曲がり<rt>まがり</rt></ruby></div><div class="ex-vi mean">thân cong</div></div><button class="play" data-audio="audio/l09-w08.mp3" aria-label="Nghe 曲がり"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e08.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>曲<rt>ま</rt></ruby>がりが<ruby>強<rt>つよ</rt></ruby>くても、<ruby>伐採木<rt>ばっさいぼく</rt></ruby>の<ruby>印<rt>しるし</rt></ruby>がなければ<ruby>残<rt>のこ</rt></ruby>してね。</span></div><div class="ex-vi">Thân cong nhiều mà không có dấu cây được chặt thì hãy để lại nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w09.webp" alt="thân chẻ đôi" loading="lazy"><div class="vtext"><div class="vja"><ruby>二股<rt>ふたまた</rt></ruby></div><div class="ex-vi mean">thân chẻ đôi</div></div><button class="play" data-audio="audio/l09-w09.mp3" aria-label="Nghe 二股"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Thấy thân chẻ đôi thì báo tổ trưởng trước, không tự chặt.</div><div class="vex"><button class="play sm" data-audio="audio/l09-e09.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>二股<rt>ふたまた</rt></ruby>の<ruby>木<rt>き</rt></ruby>を<ruby>見<rt>み</rt></ruby>たら、<ruby>伐<rt>き</rt></ruby>る<ruby>前<rt>まえ</rt></ruby>に<ruby>班長<rt>はんちょう</rt></ruby>へその<ruby>場所<rt>ばしょ</rt></ruby>を<ruby>言<rt>い</rt></ruby>ってね。</span></div><div class="ex-vi">Thấy cây thân chẻ đôi thì hãy nói chỗ đó với tổ trưởng trước khi chặt nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w10.webp" alt="cây chết" loading="lazy"><div class="vtext"><div class="vja"><ruby>枯れ木<rt>かれき</rt></ruby></div><div class="ex-vi mean">cây chết</div></div><button class="play" data-audio="audio/l09-w10.mp3" aria-label="Nghe 枯れ木"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e10.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>枯<rt>か</rt></ruby>れ<ruby>木<rt>き</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけたら、マーキングがなくても<ruby>先<rt>さき</rt></ruby>に<ruby>報告<rt>ほうこく</rt></ruby>してね。</span></div><div class="ex-vi">Thấy cây chết thì dù chưa có đánh dấu cũng hãy báo trước nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w11.webp" alt="vết tổn thương" loading="lazy"><div class="vtext"><div class="vja"><ruby>傷<rt>きず</rt></ruby></div><div class="ex-vi mean">vết tổn thương</div></div><button class="play" data-audio="audio/l09-w11.mp3" aria-label="Nghe 傷"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e11.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>傷<rt>きず</rt></ruby>のある<ruby>木<rt>き</rt></ruby>でも、<ruby>残<rt>のこ</rt></ruby>すテープが<ruby>付<rt>つ</rt></ruby>いていたら<ruby>伐<rt>き</rt></ruby>らないでね。</span></div><div class="ex-vi">Dù cây có vết tổn thương, nếu có băng đánh dấu giữ lại thì đừng chặt nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w12.webp" alt="đánh dấu" loading="lazy"><div class="vtext"><div class="vja">マーキング</div><div class="ex-vi mean">đánh dấu</div></div><button class="play" data-audio="audio/l09-w12.mp3" aria-label="Nghe マーキング"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e12.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span>マーキングが<ruby>落<rt>お</rt></ruby>ちていたら、<ruby>隣<rt>となり</rt></ruby>の<ruby>木<rt>き</rt></ruby>と<ruby>見<rt>み</rt></ruby><ruby>比<rt>くら</rt></ruby>べて<ruby>決<rt>き</rt></ruby>めないでね。</span></div><div class="ex-vi">Băng đánh dấu bị rơi thì đừng so với cây bên cạnh rồi tự quyết nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w13.webp" alt="cây yếu" loading="lazy"><div class="vtext"><div class="vja"><ruby>劣勢木<rt>れっせいぼく</rt></ruby></div><div class="ex-vi mean">cây yếu</div></div><button class="play" data-audio="audio/l09-w13.mp3" aria-label="Nghe 劣勢木"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e13.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>劣勢木<rt>れっせいぼく</rt></ruby>に<ruby>見<rt>み</rt></ruby>えても、<ruby>選木<rt>せんぼく</rt></ruby>のテープがなければ<ruby>残<rt>のこ</rt></ruby>してね。</span></div><div class="ex-vi">Dù trông giống cây yếu, nếu chưa có băng đánh dấu khi chọn cây thì hãy để lại nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w14.webp" alt="chất lượng cây" loading="lazy"><div class="vtext"><div class="vja"><ruby>形質<rt>けいしつ</rt></ruby></div><div class="ex-vi mean">chất lượng cây</div></div><button class="play" data-audio="audio/l09-w14.mp3" aria-label="Nghe 形質"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e14.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>形質<rt>けいしつ</rt></ruby>の<ruby>悪<rt>わる</rt></ruby>い<ruby>木<rt>き</rt></ruby>を<ruby>見<rt>み</rt></ruby>つけても、<ruby>色<rt>いろ</rt></ruby>を<ruby>自分<rt>じぶん</rt></ruby>で<ruby>足<rt>た</rt></ruby>さないでね。</span></div><div class="ex-vi">Thấy cây kém chất lượng cũng đừng tự thêm màu đánh dấu nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w15.webp" alt="để lại" loading="lazy"><div class="vtext"><div class="vja"><ruby>残す<rt>のこす</rt></ruby></div><div class="ex-vi mean">để lại</div></div><button class="play" data-audio="audio/l09-w15.mp3" aria-label="Nghe 残す"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e15.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>白<rt>しろ</rt></ruby>いテープの<ruby>木<rt>き</rt></ruby>は<ruby>残<rt>のこ</rt></ruby>して、<ruby>黄<rt>き</rt></ruby><ruby>色<rt>いろ</rt></ruby>の<ruby>木<rt>き</rt></ruby>だけが<ruby>今日<rt>きょう</rt></ruby>の<ruby>伐採木<rt>ばっさいぼく</rt></ruby>だよ。</span></div><div class="ex-vi">Hãy để lại cây có băng trắng. Hôm nay chỉ cây có băng vàng là cây được chặt.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w16.webp" alt="chặt cây" loading="lazy"><div class="vtext"><div class="vja"><ruby>伐る<rt>きる</rt></ruby></div><div class="ex-vi mean">chặt cây</div></div><button class="play" data-audio="audio/l09-w16.mp3" aria-label="Nghe 伐る"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Chữ 伐 là chặt cây đứng, khác chữ 切 là cắt nói chung.</div><div class="vex"><button class="play sm" data-audio="audio/l09-e16.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>伐<rt>き</rt></ruby>る<ruby>木<rt>き</rt></ruby>はテープで<ruby>決<rt>き</rt></ruby>まっているので、<ruby>隣<rt>となり</rt></ruby>の<ruby>太<rt>ふと</rt></ruby>い<ruby>木<rt>き</rt></ruby>は<ruby>伐<rt>き</rt></ruby>らないでね。</span></div><div class="ex-vi">Cây được chặt có băng đánh dấu rồi nên đừng chặt cây to bên cạnh nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w17.webp" alt="liền kề" loading="lazy"><div class="vtext"><div class="vja"><ruby>隣接<rt>りんせつ</rt></ruby></div><div class="ex-vi mean">liền kề</div></div><button class="play" data-audio="audio/l09-w17.mp3" aria-label="Nghe 隣接"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="vex"><button class="play sm" data-audio="audio/l09-e17.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>伐採木<rt>ばっさいぼく</rt></ruby>に<ruby>隣接<rt>りんせつ</rt></ruby>した<ruby>木<rt>き</rt></ruby>は、テープがなければ<ruby>残<rt>のこ</rt></ruby>してね。</span></div><div class="ex-vi">Cây liền kề với cây được chặt mà không có băng thì hãy để lại nhé.</div></div></div></li>
+<li class="vcard"><div class="vmain"><img src="images/l09-w18.webp" alt="chặt bỏ tại chỗ" loading="lazy"><div class="vtext"><div class="vja"><ruby>伐り捨て<rt>きりすて</rt></ruby></div><div class="ex-vi mean">chặt bỏ tại chỗ</div></div><button class="play" data-audio="audio/l09-w18.mp3" aria-label="Nghe 伐り捨て"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button></div><div class="note">Là chặt cây rồi để tại chỗ, không kéo ra bãi.</div><div class="vex"><button class="play sm" data-audio="audio/l09-e18.mp3" aria-label="Nghe câu ví dụ"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><div class="ex-ja"><span><ruby>今日<rt>きょう</rt></ruby>は<ruby>伐<rt>き</rt></ruby>り<ruby>捨<rt>す</rt></ruby>てなので、<ruby>伐<rt>き</rt></ruby>った<ruby>木<rt>き</rt></ruby>はそこへ<ruby>置<rt>お</rt></ruby>いてね。</span></div><div class="ex-vi">Hôm nay chặt bỏ tại chỗ nên hãy để cây chặt xong ở đó nhé.</div></div></div></li>
+</ol>
+</section>
+<section id="dialogue">
+<h2>Hội thoại <small>· 8 câu</small></h2>
+<figure class="scene"><img src="images/l09-scene.webp" alt="" loading="lazy"><figcaption>Bối cảnh: Trong lô tỉa thưa, tổ trưởng chỉ màu băng hôm nay cho chị Nguyễn trước khi chặt.</figcaption></figure>
+<div class="track"><button class="play" id="play-all" aria-label="Nghe cả bài"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><span>Nghe cả bài</span></div>
+<ol class="lines">
+<li class="line"><button class="play sm" data-audio="audio/l09-d01.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span>グエンさん、<ruby>今日<rt>きょう</rt></ruby>は<ruby>間伐<rt>かんばつ</rt></ruby>だよ。<ruby>黄<rt>き</rt></ruby><ruby>色<rt>いろ</rt></ruby>のテープの<ruby>木<rt>き</rt></ruby>を<ruby>伐<rt>き</rt></ruby>って、<ruby>白<rt>しろ</rt></ruby>いテープの<ruby>木<rt>き</rt></ruby>は<ruby>残<rt>のこ</rt></ruby>して。</span></div><div class="ex-vi">Nguyễn ơi, hôm nay mình tỉa thưa. Em chặt cây có băng vàng và để lại cây có băng trắng nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l09-d02.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。この<ruby>曲<rt>ま</rt></ruby>がった<ruby>木<rt>き</rt></ruby>にはテープがありません。これは<ruby>残<rt>のこ</rt></ruby>しますか。</span></div><div class="ex-vi">Dạ. Cây cong này không có băng. Em để lại cây này phải không ạ?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l09-d03.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span>そう、<ruby>印<rt>しるし</rt></ruby>のない<ruby>木<rt>き</rt></ruby>は<ruby>伐<rt>き</rt></ruby>らないで。<ruby>自分<rt>じぶん</rt></ruby>でテープを<ruby>足<rt>た</rt></ruby>すのもだめだよ。</span></div><div class="ex-vi">Đúng rồi, cây không có dấu thì em đừng chặt. Cũng không được tự thêm băng nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l09-d04.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>この<ruby>木<rt>き</rt></ruby>は<ruby>二股<rt>ふたまた</rt></ruby>です。<ruby>奥<rt>おく</rt></ruby>に<ruby>枯<rt>か</rt></ruby>れ<ruby>木<rt>き</rt></ruby>もあります。どちらもテープはありません。</span></div><div class="ex-vi">Cây này thân chẻ đôi. Phía trong còn có cây chết. Cả hai đều không có băng.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l09-d05.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span><ruby>教<rt>おし</rt></ruby>えてくれてありがとう。その<ruby>二本<rt>にほん</rt></ruby>は<ruby>僕<rt>ぼく</rt></ruby>が<ruby>見<rt>み</rt></ruby>るから、まだ<ruby>近<rt>ちか</rt></ruby>づかないで。</span></div><div class="ex-vi">Cảm ơn em báo cho anh. Anh sẽ xem hai cây đó nên em đừng lại gần vội nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l09-d06.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>はい。<ruby>伐<rt>き</rt></ruby>った<ruby>木<rt>き</rt></ruby>は、<ruby>道<rt>みち</rt></ruby>まで<ruby>運<rt>はこ</rt></ruby>びますか。</span></div><div class="ex-vi">Dạ. Cây chặt xong thì em chuyển ra đường phải không ạ?</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l09-d07.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp"><ruby>班長<rt>はんちょう</rt></ruby></span><div class="ex-ja"><span><ruby>運<rt>はこ</rt></ruby>ばなくていいよ。<ruby>今日<rt>きょう</rt></ruby>は<ruby>伐<rt>き</rt></ruby>り<ruby>捨<rt>す</rt></ruby>てだから、<ruby>伐<rt>き</rt></ruby>った<ruby>木<rt>き</rt></ruby>はそこへ<ruby>置<rt>お</rt></ruby>いて。</span></div><div class="ex-vi">Không cần chuyển đâu. Hôm nay chặt bỏ tại chỗ nên em cứ để cây chặt xong ở đó nhé.</div></div></li>
+<li class="line"><button class="play sm" data-audio="audio/l09-d08.mp3" aria-label="Nghe câu này"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button><div class="ex-body"><span class="sp">グエンさん</span><div class="ex-ja"><span>わかりました。<ruby>作業<rt>さぎょう</rt></ruby>の<ruby>前<rt>まえ</rt></ruby>に、<ruby>伐<rt>き</rt></ruby>る<ruby>木<rt>き</rt></ruby>の<ruby>印<rt>しるし</rt></ruby>をもう<ruby>一度<rt>いちど</rt></ruby><ruby>確<rt>たし</rt></ruby>かめます。</span></div><div class="ex-vi">Em rõ rồi. Trước khi làm, em sẽ kiểm tra lại dấu trên những cây cần chặt.</div></div></li>
+</ol>
+</section>
+</main>
+<footer>Tiếng Nhật chuyên ngành › Lâm nghiệp · Bài 9 · N4 VIP</footer>
+<script>
+(function(){
+  function q(s){return document.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function toggle(id,key,cls){
+    var b=q(id),on=get(key)!=='0';
+    function paint(){document.body.classList.toggle(cls,!on);b.setAttribute('aria-pressed',on)}
+    b.addEventListener('click',function(){on=!on;set(key,on?'1':'0');paint()}); paint();
+  }
+  toggle('#t-furi','cd_furi','nofuri');
+  toggle('#t-mean','cd_mean','nomean');
+  var audio=new Audio(),cur=null,queue=[],all=q('#play-all'); audio.preload='none';
+  function clear(){
+    if(!cur) return;
+    cur.classList.remove('on'); var li=cur.closest('.line'); if(li) li.classList.remove('now'); cur=null;
+  }
+  function stop(){audio.pause(); clear(); queue=[]; if(all) all.classList.remove('on')}
+  function play(b){
+    clear(); cur=b; b.classList.add('on');
+    var li=b.closest('.line');
+    if(li){li.classList.add('now'); if(queue.length) li.scrollIntoView({block:'nearest',behavior:'smooth'})}
+    audio.src=b.getAttribute('data-audio');
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){if(cur===b) stop()});
+  }
+  audio.addEventListener('ended',function(){
+    var i=queue.indexOf(cur);
+    if(i>=0&&i<queue.length-1) play(queue[i+1]); else stop();
+  });
+  audio.addEventListener('error',stop);
+  document.addEventListener('click',function(e){
+    if(all&&e.target.closest('#play-all')){
+      var playing=all.classList.contains('on'); stop(); if(playing) return;
+      queue=qa('.line [data-audio]'); if(queue.length){all.classList.add('on'); play(queue[0])}
+      return;
+    }
+    var b=e.target.closest('[data-audio]'); if(!b) return;
+    var same=cur===b; stop(); if(!same) play(b);
+  });
+})();
+</script>
+</body></html>
