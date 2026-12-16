@@ -11,7 +11,7 @@ header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:
 .title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .title h1{font-size:18px;margin:0}
 .title .jp{font-size:22px;color:var(--pri);font-weight:700}
-.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.ctrl{display:none}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
 select.chip{padding-right:6px}
@@ -29,7 +29,7 @@ ol.words,ul.tiles,ul.pats{list-style:none;margin:0;padding:0}
 .lv-N5{background:var(--n5)}.lv-N4{background:var(--n4)}.lv-N3{background:var(--n3)}
 .word-mean{font-size:15px;margin-top:2px}
 .tr{display:block;color:var(--mut);font-size:13px}
-.chip [data-vi].translated{font-size:0}.chip [data-vi].translated .tr{font-size:13px;color:inherit}
+[data-vi].translated>.tr{display:inline;font-size:inherit;color:inherit}
 h2 small .tr,h3.sec small .tr{display:inline;font-size:inherit}
 .play{width:44px;height:44px;border-radius:50%;border:0;background:var(--pri2);display:grid;place-items:center;padding:0;flex:none}
 .play svg{width:16px;height:16px;fill:var(--pri)}
@@ -881,12 +881,12 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:8px 0 24px}
   var lang=(m||get(LS.lang,'en')).toLowerCase(); if(!LANGS[lang]) lang='en';
   function applyLang(l){
     lang=l; set(LS.lang,l); document.documentElement.lang=l==='vi'?'vi':l;
-    qa('.tr').forEach(function(n){n.parentNode.classList.remove('translated');n.remove()});
+    qa('.tr').forEach(function(n){var p=n.parentNode;p.classList.remove('translated');n.remove();p.textContent=p.getAttribute('data-vi')});
     if(l!=='vi'){
       var map=I18N[l+'Map']||{};
       qa('[data-vi]').forEach(function(n){
         var s=map[n.getAttribute('data-vi')]; if(!s) return;
-        var e=document.createElement('span'); e.className='tr'; e.textContent=s; n.appendChild(e); n.classList.add('translated');
+        var e=document.createElement('span'); e.className='tr'; e.textContent=s; n.textContent=''; n.appendChild(e); n.classList.add('translated');
       });
     }
     var sel=q('#lang'); if(sel) sel.value=l;
